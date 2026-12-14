@@ -878,6 +878,7 @@
       <button type="button" class="admin-new" id="admin-new-top">+ NOVA POSTAGEM</button>
       <nav class="admin-menu" aria-label="Menu do painel">
         <button type="button" data-sec="posts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>Postagens</button>
+        <button type="button" data-sec="importar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 11l6 6 6-6"/><path d="M4 21h16"/></svg>⬇ Importar do Blogger</button>
         <button type="button" data-sec="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Estatísticas</button>
         <button type="button" data-sec="ganhos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 6.5c-.8-1.2-2.6-2-5-2-3 0-5 1.6-5 3.7 0 5 10 2.7 10 7.1 0 2.1-2 3.7-5 3.7-2.4 0-4.2-.8-5-2"/></svg>Ganhos</button>
         <button type="button" data-sec="paginas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6Z"/><path d="M14 2v6h6"/></svg>Páginas</button>
@@ -897,6 +898,10 @@
 
       <!-- postagens -->
       <section id="sec-posts">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px">
+          <p style="margin:0;color:var(--muted)">Traga os artigos dos seus blogs do Blogger (receitas, histórias e vendas).</p>
+          <button type="button" class="btn primary" id="admin-importar-topo">⬇ Importar do Blogger</button>
+        </div>
         <div class="posts-toolbar">
           <select id="admin-status-filter" aria-label="Filtrar por situação">
             <option value="todas">Todas</option>
@@ -1056,16 +1061,8 @@
         <p class="hint muted">Tocou, mudou e já salva. As cores das quatro seções continuam as mesmas.</p>
       </section>
 
-      <!-- configurações -->
-      <section class="panel" id="sec-settings" hidden>
-        <h3>Configurações</h3>
-        <p class="sub">Descrições das seções e cópias de segurança do blog.</p>
-        <h3 style="font-size:1.05rem">Seções do blog</h3>
-        <div id="cat-admin"></div>
-        <div class="form-actions">
-          <button type="button" class="btn primary" id="cat-save">Salvar descrições</button>
-        </div>
-        <hr style="border:0;border-top:1px solid var(--line);margin:26px 0" />
+      <!-- importar do Blogger -->
+      <section class="panel" id="sec-importar" hidden>
         <h3>Importar do Blogger</h3>
         <p class="sub">Traga as postagens dos seus blogs do Blogger para cá, cada blog na sua seção. Postagem que já estiver aqui não entra de novo.</p>
         <div class="blogger-import">
@@ -1094,6 +1091,17 @@
         <div class="note">
           <strong>Aviso:</strong> só vêm as postagens <strong>publicadas</strong> no Blogger.
           Os <strong>rascunhos ficam no Blogger</strong> — para trazer os rascunhos depois, é preciso exportar o blog lá nas configurações do Blogger.
+        </div>
+      </section>
+
+      <!-- configurações -->
+      <section class="panel" id="sec-settings" hidden>
+        <h3>Configurações</h3>
+        <p class="sub">Descrições das seções e cópias de segurança do blog.</p>
+        <h3 style="font-size:1.05rem">Seções do blog</h3>
+        <div id="cat-admin"></div>
+        <div class="form-actions">
+          <button type="button" class="btn primary" id="cat-save">Salvar descrições</button>
         </div>
         <hr style="border:0;border-top:1px solid var(--line);margin:26px 0" />
         <h3>Baixar e backup</h3>
@@ -2766,10 +2774,10 @@
     document.querySelectorAll(".admin-menu button[data-sec]").forEach(function(b){
       b.classList.toggle("on", b.getAttribute("data-sec")===sec);
     });
-    ["posts","editor","overview","ganhos","paginas","tema","settings"].forEach(function(s){
+    ["posts","importar","editor","overview","ganhos","paginas","tema","settings"].forEach(function(s){
       $("sec-"+s).hidden = s!==sec;
     });
-    var titulos = {posts:"Postagens", editor:"Postagem", overview:"Estatísticas",
+    var titulos = {posts:"Postagens", importar:"Importar do Blogger", editor:"Postagem", overview:"Estatísticas",
       ganhos:"Ganhos", paginas:"Páginas", tema:"Tema", settings:"Configurações"};
     if($("admin-title")) $("admin-title").textContent = titulos[sec] || "Painel";
     if(sec==="overview") renderOverview();
@@ -3163,11 +3171,12 @@
   document.querySelectorAll(".admin-menu button").forEach(function(b){
     b.addEventListener("click",function(){
       var sec=b.getAttribute("data-sec");
-      if(sec==="editor") openEditor(null); else showAdmin(sec);
+      if(sec==="editor") openEditor(null); else if(sec) showAdmin(sec);
     });
   });
   $("ov-new").addEventListener("click",function(){ openEditor(null); });
   $("ov-posts").addEventListener("click",function(){ showAdmin("posts"); });
+  $("admin-importar-topo").addEventListener("click",function(){ showAdmin("importar"); });
   $("ov-download").addEventListener("click",downloadIndex);
 
   document.querySelectorAll("#post-tabs button").forEach(function(b){
