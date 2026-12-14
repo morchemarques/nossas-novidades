@@ -588,14 +588,24 @@
 
   /* ---------- painel estilo Blogger, com a nossa cara (2026-12-14) ---------- */
   #view-admin{max-width:none;padding:0}
-  .admin-shell{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:calc(100dvh - 57px);background:var(--bg)}
+  /* painel/login em tela cheia, igual ao Blogger: nada da página pública aparece */
+  body.modo-painel .topbar,body.modo-painel .masthead,body.modo-painel .catnav,
+  body.modo-painel .benefits,body.modo-painel #sb-notice,body.modo-painel #view-blog,
+  body.modo-painel #blog-footer,body.modo-painel #ia-fab,body.modo-painel #ia-box,
+  body.modo-painel #back-top,body.modo-painel #audio-bar,body.modo-painel #video-overlay,
+  body.modo-login .topbar,body.modo-login .masthead,body.modo-login .catnav,
+  body.modo-login .benefits,body.modo-login #sb-notice,body.modo-login #view-blog,
+  body.modo-login #blog-footer,body.modo-login #ia-fab,body.modo-login #ia-box,
+  body.modo-login #back-top,body.modo-login #audio-bar,body.modo-login #video-overlay{display:none!important}
+  .admin-shell{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100dvh;background:var(--bg)}
   .admin-side{background:var(--surface);border-right:1px solid var(--line);padding:20px 14px 28px;
-    position:sticky;top:57px;height:calc(100dvh - 57px);overflow-y:auto;z-index:40}
+    position:sticky;top:0;height:100dvh;overflow-y:auto;z-index:40}
   .admin-brand{display:flex;align-items:center;gap:11px;padding:2px 8px 16px}
   .admin-brand svg{width:44px;height:44px;flex:none}
   .admin-brand b{font-family:Georgia,serif;font-size:1.08rem;line-height:1.15;display:block}
   .admin-brand span{color:var(--muted);font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-  .admin-public{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:700;font-size:.9rem;padding:0 8px 14px}
+  .admin-public{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:700;font-size:.9rem;padding:0 8px 14px;background:none;border:0;cursor:pointer;text-align:left}
+  .admin-public:hover{color:var(--accent)}
   .admin-new{width:100%;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);
     font-weight:800;letter-spacing:.04em;padding:15px 18px;font-size:.95rem;box-shadow:0 8px 20px rgba(0,0,0,.16);margin-bottom:18px}
   .admin-new:hover{filter:brightness(1.07)}
@@ -864,7 +874,7 @@
   <div class="admin-shell">
     <aside class="admin-side" aria-label="Menu do administrador">
       <div class="admin-brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#263238"/><circle cx="22" cy="22" r="11" fill="#f57c00"/><circle cx="42" cy="22" r="11" fill="#7e22ce"/><circle cx="22" cy="42" r="11" fill="#0369a1"/><circle cx="42" cy="42" r="11" fill="#15803d"/><circle cx="32" cy="32" r="7" fill="#ffffff"/></svg><div><b id="admin-blog-name">Nossas Novidades</b><span>Painel do administrador</span></div></div>
-      <div class="admin-public">🌐 Público</div>
+      <button type="button" class="admin-public" id="admin-publico">🌐 Público</button>
       <button type="button" class="admin-new" id="admin-new-top">+ NOVA POSTAGEM</button>
       <nav class="admin-menu" aria-label="Menu do painel">
         <button type="button" data-sec="posts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>Postagens</button>
@@ -1507,6 +1517,8 @@
   }
   function showLogin(sec){
     pendenteAdmin = sec || "posts";
+    document.body.classList.remove("modo-painel","admin-drawer");
+    document.body.classList.add("modo-login");
     $("view-blog").hidden = true;
     $("view-admin").hidden = true;
     $("view-login").hidden = false;
@@ -2658,6 +2670,9 @@
 
   /* ---------- views ---------- */
   function showBlog(reading){
+    document.body.classList.remove("modo-painel","modo-login","admin-drawer");
+    if(location.hash==="#admin" && window.history && history.replaceState)
+      history.replaceState(null,"",location.pathname+location.search);
     $("view-admin").hidden = true;
     $("view-login").hidden = true;
     $("view-blog").hidden = false;
@@ -2668,6 +2683,10 @@
   }
   function showAdmin(sec){
     if(sbOk() && !logado()){ showLogin(sec); return; }
+    document.body.classList.remove("modo-login");
+    document.body.classList.add("modo-painel");
+    if(location.hash!=="#admin" && window.history && history.replaceState)
+      history.replaceState(null,"","#admin");
     $("view-blog").hidden = true;
     $("view-login").hidden = true;
     $("view-admin").hidden = false;
@@ -2911,7 +2930,7 @@
     var avisoBanco=clone.querySelector("#sb-notice");
     if(avisoBanco){ avisoBanco.setAttribute("hidden",""); avisoBanco.textContent=""; }
     var corpoClone=clone.querySelector("body");
-    if(corpoClone) corpoClone.classList.remove("sb-publico"); corpoClone.classList.remove("admin-drawer");
+    if(corpoClone){ corpoClone.classList.remove("sb-publico"); corpoClone.classList.remove("admin-drawer"); corpoClone.classList.remove("modo-painel"); corpoClone.classList.remove("modo-login"); }
     var sairClone=clone.querySelector("#tb-logout");
     if(sairClone) sairClone.setAttribute("hidden","");
     hide("#blog-layout",false); hide("#reading-wrap",true);
@@ -3060,6 +3079,7 @@
   $("tb-download").addEventListener("click",downloadIndex);
   $("admin-download").addEventListener("click",downloadIndex);
   $("admin-view-blog").addEventListener("click",function(){ showBlog(false); });
+  $("admin-publico").addEventListener("click",function(){ showBlog(false); });
   $("back-btn").addEventListener("click",function(){ showBlog(false); });
 
   function doSearch(){ ui.query=$("search-input").value.trim(); showBlog(false); }
