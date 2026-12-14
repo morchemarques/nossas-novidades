@@ -956,7 +956,8 @@
         <div class="field">
           <label for="ed-shopee">Link do produto na Shopee (afiliado, opcional)</label>
           <input type="url" id="ed-shopee" placeholder="Cole o link de afiliado deste produto — aparece o botão “Ver na Shopee” no fim da postagem" />
-          <p class="hint">Só preencha quando a postagem falar de um produto específico. Sem link aqui, nenhum botão de compra aparece na postagem.</p>
+          <p class="hint" id="ed-shopee-sug"></p>
+          <p class="hint">A página sugere um produto relacionado ao artigo automaticamente. Procure esse produto no app Shopee Afiliados, gere o link e cole aqui: é esse link que gera comissão. Sem link aqui, o botão usa o link geral de achadinhos (se houver) ou uma busca na Shopee, sem comissão deste produto.</p>
         </div>
         <div class="form-actions">
           <button type="button" class="btn" id="ed-ia">🤖 IA ajudar a escrever</button>
@@ -996,7 +997,7 @@
         <div class="field">
           <label for="set-shopee">Link de afiliado Shopee (achadinhos)</label>
           <input type="url" id="set-shopee" placeholder="Cole seu link de afiliado da Shopee — aparece na barra lateral e em Vendas e Ganhos" />
-          <p class="hint">Como gerar: no app Shopee, entre em <strong>Shopee Afiliados</strong>, escolha um produto ou a vitrine e toque em compartilhar/copiar link — cole aqui o link gerado. Em cada postagem de produto, cole o link daquele produto no editor.</p>
+          <p class="hint">Como gerar: no app Shopee, entre em <strong>Shopee Afiliados</strong>, escolha um produto ou a vitrine e toque em compartilhar/copiar link — cole aqui o link gerado. Em cada postagem, a página sugere um produto relacionado ao artigo; cole no editor o link daquele produto para gerar comissão. Sem link de afiliado, o botão do artigo leva a uma busca na Shopee e <strong>não gera comissão</strong>.</p>
         </div>
         <div class="field">
           <label for="set-shopee-texto">Texto do botão da Shopee (opcional)</label>
@@ -2352,6 +2353,118 @@
       '<p class="shopee-note">Links de afiliado: você não paga nada a mais e ajuda a página.</p>';
   }
 
+  /* Sugestão automática de produto relacionado ao artigo.
+     Procura primeiro no título/etiquetas e só depois no texto. */
+  var PRODUTO_REGRAS = {
+    receitas: [
+      [["peixe","tilapia","salmao","sardinha","atum","camarao","bacalhau"], "Frigideira antiaderente para peixe"],
+      [["batata frita","pastel","coxinha","salgado","empada","frango","air fryer","airfryer"], "Air fryer"],
+      [["ovo","omelete","frito","frita","fritura","frigideira","mexido"], "Frigideira antiaderente"],
+      [["tapioca","panqueca","crepe"], "Frigideira antiaderente para tapioca e panqueca"],
+      [["pizza"], "Forma de pizza antiaderente"],
+      [["pao","panetone","brioche"], "Forma de pão antiaderente"],
+      [["pudim"], "Forma de pudim com tampa"],
+      [["brigadeiro","beijinho","confeitaria","cupcake","brownie","doce","chocolate","bolo de aniversario"], "Kit confeitaria"],
+      [["bolo","torta","forno","assado","assada"], "Forma de bolo antiaderente"],
+      [["macarrao","massa","espaguete","lasanha","nhoque","talharim","penne","fusilli"], "Panela grande para massas"],
+      [["arroz","risoto"], "Panela de arroz elétrica"],
+      [["feijao","pressao","lentilha","grao de bico","mandioca","aipim","canjica"], "Panela de pressão"],
+      [["cafe","cappuccino","espresso"], "Cafeteira elétrica"],
+      [["cha","chaleira"], "Chaleira elétrica"],
+      [["suco","vitamina","smoothie","acai","fruta","liquidificador"], "Liquidificador"],
+      [["salada","marmita","conserva","pote","potes"], "Kit de potes herméticos"],
+      [["churrasco","carne","costela","picanha","espetinho","linguica"], "Kit churrasco"],
+      [["sopa","caldo","canja"], "Panela grande para sopas"],
+      [["pipoca"], "Pipoqueira elétrica"],
+      [["sanduiche","misto quente","torrada"], "Sanduicheira elétrica"],
+      [["sorvete","picole"], "Kit de potes para sorvete"],
+      [["mousse","gelatina","sobremesa","pave"], "Taças de sobremesa"],
+      [["tempero","alho","triturador","processador"], "Triturador de alimentos"],
+      [["quiabo","legume","legumes","verdura","abobrinha","berinjela","cenoura","abobora","milho","farofa"], "Kit de utensílios de cozinha"]
+    ],
+    historias: [
+      [["terror","horror","fantasma","assombrado","assombracao","medo","bruxa","vampiro"], "Livro de terror"],
+      [["suspense","misterio","detetive","crime","segredo"], "Livro de suspense e mistério"],
+      [["amor","romance","paixao","coracao","namoro","casamento"], "Livro de romance"],
+      [["crianca","infantil","fabula","conto de fadas","princesa","principe"], "Livro infantil de histórias"],
+      [["aventura","tesouro","pirata","viagem","explorador"], "Livro de aventura"],
+      [["ficcao","espaco","robo","futuro","alienigena","planeta"], "Livro de ficção científica"],
+      [["poesia","poema","poemas","verso","versos"], "Livro de poesias"],
+      [["biografia","historia real","memorias"], "Livro de biografia"],
+      [["fe","deus","biblia","oracao","mensagem de fe"], "Livro de mensagens de fé"]
+    ],
+    programas: [
+      [["gps","rota","rotas","mapa","navegacao","entrega","entregas","entregador","carro","moto","veicular"], "Suporte veicular para celular"],
+      [["bateria","carregador","power bank","energia"], "Carregador portátil (power bank)"],
+      [["video","videos","youtube","gravacao","camera","foto","fotos"], "Tripé para celular"],
+      [["audio","musica","som","fone","fones"], "Fone de ouvido Bluetooth"],
+      [["computador","notebook","teclado","mouse"], "Mouse e teclado sem fio"],
+      [["internet","wifi","wi-fi","roteador"], "Roteador Wi-Fi"],
+      [["celular","android","iphone","smartphone","aplicativo","app","tela"], "Capinha e película para celular"]
+    ],
+    vendas: []
+  };
+  var PRODUTO_PADRAO = {
+    receitas: "Kit de utensílios de cozinha",
+    historias: "Livro de histórias",
+    programas: "Acessórios para celular",
+    vendas: "Achadinhos em oferta na Shopee"
+  };
+  function semAcento(t){
+    return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  }
+  function produtoSugerido(post){
+    post = post || {};
+    var cat = PRODUTO_REGRAS[post.category] ? post.category : "receitas";
+    var regras = PRODUTO_REGRAS[cat];
+    var titulo = semAcento(post.title+" "+((post.tags||[]).join(" ")));
+    var corpo = semAcento(post.body);
+    function acha(texto){
+      for(var i=0;i<regras.length;i++){
+        var palavras = regras[i][0];
+        for(var j=0;j<palavras.length;j++){
+          var kw = palavras[j].replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+          if(new RegExp("(^|[^a-z0-9])"+kw).test(texto)) return regras[i][1];
+        }
+      }
+      return "";
+    }
+    return acha(titulo) || acha(corpo) || PRODUTO_PADRAO[cat];
+  }
+  function produtoBoxHTML(p){
+    if(!p || p.status!=="publicado") return "";
+    var produto = produtoSugerido(p);
+    var linkPost = linkShopeeOk(p.extra && p.extra.shopee);
+    var linkGeral = linkShopeeOk(state.settings.shopeeAfiliado);
+    var destino, texto;
+    if(linkPost){ destino = linkPost; texto = "Ver na Shopee"; }
+    else if(linkGeral){ destino = linkGeral; texto = "Ver achadinhos na Shopee"; }
+    else {
+      destino = "https://shopee.com.br/search?keyword="+encodeURIComponent(produto);
+      texto = "Buscar na Shopee";
+    }
+    var botao = (linkPost || linkGeral)
+      ? shopeeBtnHTML(destino, texto)
+      : '<a class="shopee-btn" href="'+esc(destino)+'" target="_blank" '+
+        'rel="sponsored nofollow noopener">'+esc(texto)+'</a>';
+    return '<div class="shopee-post"><p style="margin:0 0 12px"><strong>'+
+      '🛍️ Para acompanhar esta leitura: '+esc(produto)+'</strong></p>'+botao+'</div>';
+  }
+  function atualizarSugestaoProduto(){
+    var el = $("ed-shopee-sug");
+    if(!el) return;
+    var tags = [];
+    if(ui.editingId) state.posts.forEach(function(x){
+      if(x.id===ui.editingId) tags = x.tags || [];
+    });
+    var produto = produtoSugerido({
+      title: $("ed-title").value, body: $("ed-body").value,
+      category: $("ed-cat").value, tags: tags
+    });
+    el.innerHTML = "🛍️ <strong>Sugestão automática para este artigo: "+esc(produto)+
+      "</strong> — procure esse produto no app Shopee Afiliados e cole o link acima para gerar comissão.";
+  }
+
   function renderChrome(){
     aplicarTemaCor();
     if($("admin-blog-name")) $("admin-blog-name").textContent = state.settings.name;
@@ -2524,9 +2637,7 @@
       videoButtons(p)+shareButtons(p)+'</div>'+
       (p.cover ? '<img class="cover" src="'+esc(p.cover)+'" alt="Foto de capa: '+esc(p.title)+'" />' : '')+
       '<div class="body-text">'+bodyHTML(p.body)+'</div>'+
-      (linkShopeeOk(p.extra && p.extra.shopee)
-        ? '<div class="shopee-post"><p style="margin:0 0 12px"><strong>Gostou? Veja este produto na Shopee:</strong></p>'+
-          shopeeBtnHTML(linkShopeeOk(p.extra.shopee), "Ver na Shopee")+'</div>' : '')+
+      produtoBoxHTML(p)+
       '<div class="post-foot"><button type="button" class="btn small" data-listen="'+esc(p.id)+'">🔊 Ouvir postagem</button>'+
       videoButtons(p)+shareButtons(p)+
       '<button type="button" class="btn small" data-edit="'+esc(p.id)+'">Editar esta postagem</button></div>';
@@ -2691,7 +2802,7 @@
     $("ed-body").value = p ? p.body : "";
     $("ed-shopee").value = (p && p.extra && p.extra.shopee) ? p.extra.shopee : "";
     ui.coverData = p && p.cover ? p.cover : "";
-    updateCoverPrev(); updateWords();
+    updateCoverPrev(); updateWords(); atualizarSugestaoProduto();
     showAdmin("editor");
     $("ed-title").focus();
   }
@@ -2776,7 +2887,7 @@
       '<div class="note">🛍️ <strong>Shopee Afiliados:</strong> '+
         (linkShopeeOk(state.settings.shopeeAfiliado)
           ? "link configurado — os achadinhos já aparecem na barra lateral e em Vendas e Ganhos."
-          : "ainda sem link — gere no app Shopee Afiliados (compartilhar/copiar link) e cole abaixo.")+'</div>'+
+          : "ainda sem link — gere no app Shopee Afiliados (compartilhar/copiar link) e cole abaixo. Sem link de afiliado, o produto sugerido em cada artigo leva a uma busca na Shopee e não gera comissão.")+'</div>'+
       '<div class="note">📣 <strong>AdSense:</strong> '+
         ((state.settings.adsense||"").trim() ? "código preenchido — a área de publicidade aparece na página." : "ainda vazio — a área de publicidade fica escondida até aprovar e preencher.")+'</div>';
   }
@@ -3020,6 +3131,9 @@
   });
 
   $("ed-body").addEventListener("input",updateWords);
+  $("ed-title").addEventListener("input",atualizarSugestaoProduto);
+  $("ed-body").addEventListener("input",atualizarSugestaoProduto);
+  $("ed-cat").addEventListener("change",atualizarSugestaoProduto);
   $("ed-publish").addEventListener("click",function(){ savePost("publicado"); });
   $("ed-save-draft").addEventListener("click",function(){ savePost("rascunho"); });
   $("ed-cancel").addEventListener("click",function(){ ui.editingId=null; showAdmin("posts"); });
