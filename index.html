@@ -320,50 +320,71 @@
 
 
   /* ---------- vídeo narrado das postagens ---------- */
-  .video-overlay{position:fixed;inset:0;z-index:70;background:rgba(8,12,18,.88);
+  .video-overlay{position:fixed;inset:0;z-index:200;background:#05080d;
     display:flex;align-items:center;justify-content:center;padding:14px}
-  .video-box{width:min(960px,100%);max-height:calc(100dvh - 28px);display:flex;flex-direction:column;gap:10px}
-  .video-stage{position:relative;width:100%;aspect-ratio:16/9;max-height:calc(100dvh - 150px);
-    border-radius:16px;overflow:hidden;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.5);
+  .video-overlay[hidden]{display:none}
+  body.video-open{overflow:hidden}
+  .video-box{width:min(960px,100%);max-height:calc(100dvh - 28px);display:flex;flex-direction:column}
+  .video-stage{position:relative;width:100%;aspect-ratio:16/9;max-height:calc(100dvh - 170px);
+    border-radius:16px 16px 0 0;overflow:hidden;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.5);
     background:linear-gradient(135deg,#37474f,#102027);font-family:Georgia,"Times New Roman",serif}
   .video-stage.receitas{background:linear-gradient(135deg,#e65100,#7c2d12)}
   .video-stage.historias{background:linear-gradient(135deg,#7e22ce,#3b0764)}
   .video-stage.programas{background:linear-gradient(135deg,#0369a1,#082f49)}
   .video-stage.vendas{background:linear-gradient(135deg,#15803d,#052e16)}
-  .video-cover-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45}
-  .video-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.55))}
-  .video-art{position:absolute;right:4%;top:8%;font-size:clamp(3rem,12vw,7rem);opacity:.9;
+  .video-cover-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.38}
+  .video-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,.28) 38%,rgba(0,0,0,.62))}
+  .video-art{position:absolute;right:3%;bottom:34px;z-index:0;font-size:clamp(2.4rem,9vw,6rem);opacity:.4;
     filter:drop-shadow(0 8px 18px rgba(0,0,0,.4))}
-  .video-logo{position:absolute;left:18px;top:16px;display:flex;align-items:center;gap:9px;
-    font-weight:700;font-size:clamp(.95rem,2.6vw,1.25rem);text-shadow:0 2px 8px rgba(0,0,0,.5);z-index:2}
-  .video-logo svg{width:38px;height:38px;flex:none}
-  .video-chip{position:absolute;left:18px;top:66px;z-index:2;background:rgba(255,255,255,.92);color:#263238;
-    border-radius:999px;padding:3px 12px;font-family:inherit;font-size:.82rem;font-weight:800}
-  .video-scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
-    padding:12% 7% 15%;z-index:1;animation:vid-in .45s ease both}
+  .video-logo{position:absolute;left:14px;top:12px;z-index:3;display:flex;align-items:center;gap:8px;
+    background:rgba(0,0,0,.48);border-radius:999px;padding:5px 14px 5px 6px;
+    font-weight:700;font-size:clamp(.85rem,2.4vw,1.15rem);text-shadow:0 2px 8px rgba(0,0,0,.5)}
+  .video-logo svg{width:30px;height:30px;flex:none}
+  .video-chip{position:absolute;left:14px;top:58px;z-index:3;background:rgba(255,255,255,.94);color:#263238;
+    border-radius:999px;padding:3px 12px;font-family:inherit;font-size:.8rem;font-weight:800;
+    box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  .video-scene{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;
+    padding:96px 6% 46px;animation:vid-in .45s ease both;overflow:hidden}
   @keyframes vid-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion: reduce){ .video-scene{animation:none} }
-  .video-scene h3{margin:0;font-size:clamp(1.5rem,5.2vw,3rem);line-height:1.15;max-width:16em;
+  .video-scene h3,.video-caption,.video-cta{background:rgba(0,0,0,.44);border-radius:14px;
+    padding:12px 18px;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+  .video-scene h3{margin:0;font-size:clamp(1.35rem,4.6vw,2.7rem);line-height:1.18;max-width:17em;
     text-shadow:0 3px 14px rgba(0,0,0,.55)}
-  .video-caption{margin:0;font-size:clamp(1.15rem,3.6vw,2rem);line-height:1.35;font-weight:600;max-width:26em;
+  .video-caption{margin:0;font-size:clamp(1.05rem,3.2vw,1.85rem);line-height:1.35;font-weight:600;max-width:27em;
     text-shadow:0 2px 10px rgba(0,0,0,.6)}
-  .video-cta{margin:14px 0 0;font-size:clamp(1rem,3vw,1.5rem);font-weight:700}
+  .video-scene.longa .video-caption{font-size:clamp(.95rem,2.7vw,1.55rem)}
+  .video-cta{margin:12px 0 0;font-size:clamp(.95rem,2.8vw,1.4rem);font-weight:700;max-width:27em}
   .video-cta .addr{display:inline-block;margin-top:8px;background:#fff;color:#14532d;border-radius:10px;
-    padding:6px 14px;font-size:clamp(.92rem,2.8vw,1.3rem);word-break:break-all}
-  .video-watermark{position:absolute;right:14px;bottom:26px;z-index:2;font-size:.78rem;font-weight:700;
-    color:rgba(255,255,255,.85);text-shadow:0 1px 6px rgba(0,0,0,.7)}
-  .video-progress{position:absolute;left:0;right:0;bottom:0;height:7px;background:rgba(255,255,255,.28);z-index:3}
+    padding:6px 14px;font-size:clamp(.9rem,2.7vw,1.25rem);word-break:break-all}
+  .video-watermark{position:absolute;right:12px;bottom:16px;z-index:3;font-size:.72rem;font-weight:700;
+    color:rgba(255,255,255,.92);background:rgba(0,0,0,.48);border-radius:999px;padding:3px 10px}
+  .video-progress{position:absolute;left:0;right:0;bottom:0;height:7px;background:rgba(255,255,255,.28);z-index:4}
   .video-progress i{display:block;height:100%;width:0;background:#fff;transition:width .4s ease}
-  .video-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+  .video-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
+    background:#0d1520;padding:12px 10px 4px}
   .video-controls .btn{background:rgba(255,255,255,.14);border-color:transparent;color:#fff}
   .video-controls .btn:hover{background:rgba(255,255,255,.24)}
+  .video-controls .btn[aria-pressed="false"]{opacity:.55}
   .video-count{color:#fff;font-weight:700;font-size:.92rem;padding:0 4px}
-  .video-status{color:#dbe4ee;text-align:center;font-size:.9rem;min-height:1.3em;margin:0}
+  .video-status{color:#dbe4ee;text-align:center;font-size:.9rem;min-height:1.3em;margin:0;
+    background:#0d1520;padding:2px 10px 12px;border-radius:0 0 16px 16px}
   @media (max-width:600px){
     .video-overlay{padding:8px}
-    .video-stage{max-height:calc(100dvh - 170px)}
-    .video-scene{padding:20% 6% 17%}
-    .video-art{font-size:3rem;top:12%}
+    .video-stage{max-height:calc(100dvh - 190px)}
+    .video-logo{left:10px;top:8px;padding:4px 11px 4px 5px;font-size:.85rem}
+    .video-logo svg{width:24px;height:24px}
+    .video-chip{left:10px;top:46px;font-size:.72rem;padding:2px 9px}
+    .video-scene{padding:78px 5% 40px}
+    .video-scene h3{font-size:1.15rem;padding:9px 13px}
+    .video-caption{font-size:.98rem;line-height:1.3;padding:9px 13px}
+    .video-scene.longa .video-caption{font-size:.88rem}
+    .video-cta{font-size:.9rem;padding:9px 13px}
+    .video-art{font-size:2.2rem;bottom:38px}
+    .video-watermark{font-size:.64rem;bottom:13px;right:9px}
+    .video-controls{gap:6px;padding:10px 6px 2px}
+    .video-controls .btn{font-size:.85rem;padding:7px 10px}
+    .video-count{font-size:.85rem}
   }
 
   /* ---------- IA (visitante + escrever) ---------- */
@@ -962,6 +983,7 @@
       <button type="button" class="btn small" id="video-playpause">⏸ Pausar</button>
       <button type="button" class="btn small" id="video-next">Próxima ⏭</button>
       <span class="video-count" id="video-count"></span>
+      <button type="button" class="btn small" id="video-music" aria-pressed="true">🎵 Música: ligada</button>
       <button type="button" class="btn small" id="video-download" hidden>⬇ Baixar vídeo</button>
       <button type="button" class="btn small" id="video-close">✕ Fechar</button>
     </div>
@@ -1475,7 +1497,9 @@
      Assistir: para todos. Baixar (WebM): SOMENTE administrador logado
      (mesmo critério dos botões de editar: com banco ligado, só logado).
      O WebM baixado NÃO leva a voz do navegador (não dá para gravar o
-     speechSynthesis); as legendas vão queimadas nas cenas. */
+     speechSynthesis); as legendas vão queimadas nas cenas. A música de
+     fundo é gerada no navegador (WebAudio, sem arquivo) bem baixinha
+     sob a narração e entra também na gravação do WebM. */
   var VID_SITE = "morchemarques.github.io/nossas-novidades";
   var VID_EMOJI = { receitas:"🍳", historias:"📖", programas:"💻", vendas:"💰" };
   var VID_GRAD = { receitas:["#e65100","#7c2d12"], historias:["#7e22ce","#3b0764"],
@@ -1522,6 +1546,81 @@
     return cenas;
   }
   var vid = { post:null, cenas:[], idx:0, playing:false, paused:false, timer:null, gen:0 };
+  /* ----- música de fundo suave (WebAudio, grátis, sem arquivo) -----
+     Acordes calmos dedilhados em loop (Dó – Lá menor – Fá – Sol),
+     volume bem baixo; abaixa mais ainda enquanto a voz narra. */
+  var MUS_ACORDES = [[48,52,55,59],[45,48,52,55],[41,45,48,52],[43,47,50,53]];
+  function musFreq(midi){ return 440 * Math.pow(2, (midi - 69) / 12); }
+  function criarMusica(ctx, destino){
+    var master = ctx.createGain(); master.gain.value = 0;
+    var filtro = ctx.createBiquadFilter();
+    filtro.type = "lowpass"; filtro.frequency.value = 1600;
+    filtro.connect(master); master.connect(destino);
+    var timer = null, passo = 0, proxima = 0, vol = 0.7;
+    function nota(midi, t, dur, tipo, volNota){
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = tipo; o.frequency.value = musFreq(midi);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(volNota, t + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(filtro);
+      o.start(t); o.stop(t + dur + 0.1);
+    }
+    function agendar(){
+      while(proxima < ctx.currentTime + 0.7){
+        var acorde = MUS_ACORDES[Math.floor(passo / 4) % 4];
+        var pos = passo % 4;
+        if(pos === 0) nota(acorde[0] - 12, proxima, 4.2, "sine", 0.085);
+        nota(acorde[[1,2,3,2][pos]] + 12, proxima, 1.9, "triangle", 0.10);
+        proxima += 1.0; passo++;
+      }
+    }
+    return {
+      start: function(){
+        if(timer) return;
+        if(ctx.state === "suspended") ctx.resume();
+        proxima = Math.max(proxima, ctx.currentTime + 0.08);
+        master.gain.cancelScheduledValues(ctx.currentTime);
+        master.gain.setTargetAtTime(vol, ctx.currentTime, 0.4);
+        agendar(); timer = setInterval(agendar, 250);
+      },
+      stop: function(){
+        if(timer){ clearInterval(timer); timer = null; }
+        master.gain.cancelScheduledValues(ctx.currentTime);
+        master.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
+      },
+      setVol: function(v){
+        vol = v;
+        if(timer) master.gain.setTargetAtTime(vol, ctx.currentTime, 0.3);
+      }
+    };
+  }
+  var musOn = true, musCtx = null, musPlayer = null;
+  function musBotao(){
+    var b = $("video-music");
+    b.textContent = musOn ? "🎵 Música: ligada" : "🎵 Música: desligada";
+    b.setAttribute("aria-pressed", musOn ? "true" : "false");
+  }
+  function musStartPlayer(){
+    if(!musOn) return;
+    try{
+      if(!musPlayer){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(!AC) return;
+        musCtx = new AC();
+        musPlayer = criarMusica(musCtx, musCtx.destination);
+      }
+      musPlayer.setVol(audioSupported() ? 0.30 : 0.7);
+      musPlayer.start();
+    }catch(e){}
+  }
+  function musStopPlayer(){ if(musPlayer) musPlayer.stop(); }
+  function musDuck(falando){ if(musPlayer) musPlayer.setVol(falando ? 0.30 : 0.7); }
+  function musToggle(){
+    musOn = !musOn; musBotao();
+    if(musOn && vid.playing && !vid.paused) musStartPlayer();
+    else musStopPlayer();
+  }
   function vidLogoHTML(){
     return '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#263238"/>' +
       '<circle cx="22" cy="22" r="11" fill="#f57c00"/><circle cx="42" cy="22" r="11" fill="#7e22ce"/>' +
@@ -1538,6 +1637,7 @@
     $("video-logo").innerHTML = vidLogoHTML();
     $("video-chip").textContent = c.name;
     var cenaEl = $("video-scene");
+    cenaEl.className = "video-scene" + (cena.texto.length > 130 ? " longa" : "");
     if(cena.tipo === "capa")
       cenaEl.innerHTML = '<h3>' + esc(cena.texto) + '</h3>';
     else if(cena.tipo === "final")
@@ -1554,13 +1654,14 @@
     $("video-prev").disabled = vid.idx === 0;
     $("video-next").disabled = vid.idx >= vid.cenas.length - 1;
     $("video-download").hidden = !ehAdminVideo();
+    musBotao();
   }
   function vidStatus(msg){ $("video-status").textContent = msg || ""; }
   function vidClearTimer(){ if(vid.timer){ clearTimeout(vid.timer); vid.timer = null; } }
   function vidAdvance(gen){
     if(gen !== vid.gen || !vid.playing || vid.paused) return;
     if(vid.idx >= vid.cenas.length - 1){
-      vid.playing = false; vid.paused = true; vidRender();
+      vid.playing = false; vid.paused = true; musStopPlayer(); vidRender();
       vidStatus("Fim do vídeo. 🎬 Leia completo em " + VID_SITE);
       return;
     }
@@ -1572,11 +1673,13 @@
     if(!vid.playing || vid.paused) return;
     var cena = vid.cenas[vid.idx];
     if(!audioSupported()){
+      musDuck(false);
       /* sem voz no navegador: avança sozinho pelo tamanho do texto */
       var ms = Math.min(12000, Math.max(3500, cena.texto.length * 65));
       vid.timer = setTimeout(function(){ vidAdvance(gen); }, ms);
       return;
     }
+    musDuck(true);
     window.speechSynthesis.cancel();
     var partes = chunkText(cena.fala), i = 0;
     function falaParte(){
@@ -1600,20 +1703,23 @@
     stopAudio(false);
     vid = { post:p, cenas:videoScenes(p), idx:0, playing:true, paused:false, timer:null, gen:vid.gen + 1 };
     $("video-overlay").hidden = false;
+    document.body.classList.add("video-open");
+    musStartPlayer();
     vidStatus(audioSupported() ? "Narrando em voz alta… 🔊"
       : "Este navegador não tem voz; as cenas avançam sozinhas com legenda.");
     vidRender(); vidSpeakScene();
     $("video-playpause").focus();
   }
   function closeVideo(){
-    vid.gen++; vid.playing = false; vid.paused = false; vidClearTimer();
+    vid.gen++; vid.playing = false; vid.paused = false; vidClearTimer(); musStopPlayer();
+    document.body.classList.remove("video-open");
     if(audioSupported()){ try{ window.speechSynthesis.cancel(); }catch(e){} }
     $("video-overlay").hidden = true;
   }
   function vidTogglePause(){
     if(!vid.post) return;
     if(vid.paused){
-      vid.paused = false; vid.playing = true; vidRender(); vidStatus("Narrando em voz alta… 🔊");
+      vid.paused = false; vid.playing = true; musStartPlayer(); vidRender(); vidStatus("Narrando em voz alta… 🔊");
       if(audioSupported()){
         try{ window.speechSynthesis.resume(); }catch(e){}
         var gen = vid.gen;
@@ -1624,7 +1730,7 @@
         }, 350);
       } else vidSpeakScene();
     } else {
-      vid.paused = true; vidClearTimer();
+      vid.paused = true; vidClearTimer(); musStopPlayer();
       if(audioSupported()){ try{ window.speechSynthesis.pause(); }catch(e){} }
       vidRender(); vidStatus("Pausado");
     }
@@ -1671,69 +1777,82 @@
     g.addColorStop(0, grad[0]); g.addColorStop(1, grad[1]);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     if(coverImg){
-      ctx.save(); ctx.globalAlpha = 0.45;
+      ctx.save(); ctx.globalAlpha = 0.38;
       var escala = Math.max(W / coverImg.width, H / coverImg.height);
       var dw = coverImg.width * escala, dh = coverImg.height * escala;
       ctx.drawImage(coverImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
       ctx.restore();
-      ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(0, 0, W, H);
     }
+    /* degradê escuro: topo e base mais fortes, meio livre */
+    var shade = ctx.createLinearGradient(0, 0, 0, H);
+    shade.addColorStop(0, "rgba(0,0,0,.42)");
+    shade.addColorStop(0.38, "rgba(0,0,0,.26)");
+    shade.addColorStop(1, "rgba(0,0,0,.62)");
+    ctx.fillStyle = shade; ctx.fillRect(0, 0, W, H);
     /* círculos decorativos se mexendo devagar */
-    ctx.save(); ctx.globalAlpha = 0.14; ctx.fillStyle = "#ffffff";
+    ctx.save(); ctx.globalAlpha = 0.12; ctx.fillStyle = "#ffffff";
     for(var i = 0; i < 4; i++){
       ctx.beginPath();
-      ctx.arc(W * (0.78 + 0.07 * i) + Math.sin(t / 900 + i) * 14,
-              H * (0.16 + 0.2 * i) + Math.cos(t / 1100 + i) * 10, 60 + i * 26, 0, Math.PI * 2);
+      ctx.arc(W * (0.80 + 0.06 * i) + Math.sin(t / 900 + i) * 14,
+              H * (0.20 + 0.18 * i) + Math.cos(t / 1100 + i) * 10, 54 + i * 24, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
     if(!coverImg){
-      ctx.font = "150px serif"; ctx.textAlign = "right"; ctx.textBaseline = "top";
-      ctx.fillText(VID_EMOJI[c.id] || "✨", W - 70, 60);
+      ctx.save(); ctx.globalAlpha = 0.45;
+      ctx.font = "110px serif"; ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+      ctx.fillText(VID_EMOJI[c.id] || "✨", W - 56, H - 96);
+      ctx.restore();
     }
-    vidDrawLogo(ctx, 44, 40, 76);
-    ctx.fillStyle = "#ffffff"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-    ctx.font = "bold 40px Georgia, serif";
-    ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 8;
-    ctx.fillText(state.settings.name, 140, 80);
-    ctx.shadowBlur = 0;
-    ctx.font = "bold 27px Arial, sans-serif";
+    function pill(x, y, w, h, r, cor){
+      ctx.fillStyle = cor; ctx.beginPath();
+      if(ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+      ctx.fill();
+    }
+    /* cabeçalho: logo + nome numa pílula escura, chip da seção abaixo */
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.font = "bold 38px Georgia, serif";
+    var nomeW = ctx.measureText(state.settings.name).width;
+    pill(40, 32, 92 + nomeW + 30, 82, 41, "rgba(0,0,0,.48)");
+    vidDrawLogo(ctx, 52, 41, 64);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(state.settings.name, 132, 74);
+    ctx.font = "bold 26px Arial, sans-serif";
     var chipW = ctx.measureText(c.name).width + 44;
-    ctx.fillStyle = "rgba(255,255,255,.92)";
-    ctx.beginPath();
-    if(ctx.roundRect) ctx.roundRect(44, 140, chipW, 46, 23); else ctx.rect(44, 140, chipW, 46);
-    ctx.fill();
-    ctx.fillStyle = "#263238"; ctx.fillText(c.name, 66, 164);
-    ctx.fillStyle = "#ffffff"; ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 10;
-    if(cena.tipo === "capa" || cena.tipo === "final"){
-      ctx.font = "bold 66px Georgia, serif";
-      var linhas = vidWrap(ctx, cena.texto, W - 220).slice(0, 4);
-      var y0 = H / 2 - (linhas.length - 1) * 42 - (cena.tipo === "final" ? 70 : 0);
-      linhas.forEach(function(l, i){ ctx.fillText(l, 90, y0 + i * 84); });
-      if(cena.tipo === "final"){
-        ctx.font = "bold 38px Arial, sans-serif";
-        ctx.fillText("👉 Acesse a página e leia a postagem completa:", 90, y0 + linhas.length * 84 + 26);
-        ctx.shadowBlur = 0;
-        ctx.font = "bold 42px Arial, sans-serif";
-        var addrW = ctx.measureText(VID_SITE).width + 48;
-        ctx.fillStyle = "#ffffff"; ctx.beginPath();
-        if(ctx.roundRect) ctx.roundRect(90, y0 + linhas.length * 84 + 66, addrW, 68, 14);
-        else ctx.rect(90, y0 + linhas.length * 84 + 66, addrW, 68);
-        ctx.fill();
-        ctx.fillStyle = "#14532d";
-        ctx.fillText(VID_SITE, 114, y0 + linhas.length * 84 + 101);
-      }
-    } else {
-      ctx.font = "600 46px Georgia, serif";
-      var linhas2 = vidWrap(ctx, cena.texto, W - 240).slice(0, 6);
-      var y1 = H / 2 - (linhas2.length - 1) * 32;
-      linhas2.forEach(function(l, i){ ctx.fillText(l, 90, y1 + i * 64); });
-    }
+    pill(40, 130, chipW, 44, 22, "rgba(255,255,255,.94)");
+    ctx.fillStyle = "#263238"; ctx.fillText(c.name, 62, 153);
+    /* texto da cena num painel escuro, na área central livre
+       (abaixo do chip, acima do endereço) */
+    var ehTitulo = (cena.tipo === "capa" || cena.tipo === "final");
+    ctx.font = ehTitulo ? "bold 62px Georgia, serif" : "600 44px Georgia, serif";
+    var lh = ehTitulo ? 78 : 60;
+    var linhas = vidWrap(ctx, cena.texto, W - 260).slice(0, ehTitulo ? 3 : 5);
+    var extraFinal = (cena.tipo === "final") ? 150 : 0;
+    var painelH = linhas.length * lh + 52 + extraFinal;
+    var painelY = Math.max(206, Math.min(H / 2 - painelH / 2, H - 96 - painelH));
+    pill(64, painelY, W - 128, painelH, 20, "rgba(0,0,0,.44)");
+    ctx.fillStyle = "#ffffff";
+    ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 8;
+    var ty = painelY + 30 + lh / 2;
+    linhas.forEach(function(l, i){ ctx.fillText(l, 100, ty + i * lh); });
     ctx.shadowBlur = 0;
-    /* marca d'água + progresso */
-    ctx.font = "bold 24px Arial, sans-serif"; ctx.textAlign = "right";
-    ctx.fillStyle = "rgba(255,255,255,.88)";
-    ctx.fillText(VID_SITE, W - 36, H - 44);
+    if(cena.tipo === "final"){
+      var cy = painelY + 30 + linhas.length * lh + 30;
+      ctx.font = "bold 36px Arial, sans-serif";
+      ctx.fillText("👉 Acesse a página e leia a postagem completa:", 100, cy);
+      ctx.font = "bold 40px Arial, sans-serif";
+      var addrW = ctx.measureText(VID_SITE).width + 48;
+      pill(100, cy + 34, addrW, 64, 14, "#ffffff");
+      ctx.fillStyle = "#14532d";
+      ctx.fillText(VID_SITE, 124, cy + 67);
+    }
+    /* endereço no rodapé, em pílula, sem colidir com o texto */
+    ctx.font = "bold 23px Arial, sans-serif";
+    var wmW = ctx.measureText(VID_SITE).width + 36;
+    pill(W - 36 - wmW, H - 68, wmW, 40, 20, "rgba(0,0,0,.48)");
+    ctx.fillStyle = "rgba(255,255,255,.94)"; ctx.textAlign = "right";
+    ctx.fillText(VID_SITE, W - 54, H - 47);
+    /* progresso */
     ctx.fillStyle = "rgba(255,255,255,.28)"; ctx.fillRect(0, H - 12, W, 12);
     ctx.fillStyle = "#ffffff"; ctx.fillRect(0, H - 12, W * (idx + 1) / total, 12);
   }
@@ -1747,7 +1866,8 @@
       toast("Este navegador não consegue gerar o vídeo para baixar. Tente no Chrome.");
       return;
     }
-    var mime = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"]
+    var mime = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus",
+                "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"]
       .filter(function(m){ return MediaRecorder.isTypeSupported(m); })[0];
     if(!mime){
       toast("Este navegador não gera vídeo WebM. Tente no Chrome.");
@@ -1759,21 +1879,38 @@
     var ctx = canvas.getContext("2d");
     function comecar(coverImg){
       vidBaixando = true;
-      toast("Gerando o vídeo… 🎬 (sem voz, com legendas e chamada da página)");
+      toast("Gerando o vídeo… 🎬 (com música de fundo, legendas e chamada da página)");
       if(!$("video-overlay").hidden) vidStatus("Gerando o vídeo para baixar… 🎬");
       var stream = canvas.captureStream(30);
+      /* música de fundo entra na gravação (sem voz: o navegador não
+         deixa gravar a narração); se o áudio falhar, grava só o vídeo */
+      var musDl = null, musDlCtx = null;
+      try{
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(AC && musOn){
+          musDlCtx = new AC();
+          var destino = musDlCtx.createMediaStreamDestination();
+          musDl = criarMusica(musDlCtx, destino);
+          musDl.setVol(0.7);
+          stream = new MediaStream(stream.getVideoTracks().concat(destino.stream.getAudioTracks()));
+        }
+      }catch(e){ musDl = null; }
       var rec = new MediaRecorder(stream, { mimeType:mime, videoBitsPerSecond:2500000 });
       var partes = [];
       rec.ondataavailable = function(ev){ if(ev.data && ev.data.size) partes.push(ev.data); };
       rec.onstop = function(){
         vidBaixando = false;
+        if(musDl) musDl.stop();
+        if(musDlCtx) try{ musDlCtx.close(); }catch(e){}
         var blob = new Blob(partes, { type:"video/webm" });
         saveBlob(blob, (slugify(p.title) || "postagem") + "-video.webm");
-        toast("Vídeo baixado! 🎬 (WebM, sem voz — legendas e chamada da página no final)");
+        toast("Vídeo baixado! 🎬 (WebM com música de fundo e legendas; sem a voz da narração)");
         if(!$("video-overlay").hidden) vidStatus("Vídeo baixado! 🎬");
       };
       rec.onerror = function(){
         vidBaixando = false;
+        if(musDl) musDl.stop();
+        if(musDlCtx) try{ musDlCtx.close(); }catch(e){}
         toast("Não consegui gerar o vídeo neste navegador. Tente no Chrome.");
       };
       var duracoes = cenas.map(function(cena){
@@ -1783,6 +1920,7 @@
       });
       var totalMs = duracoes.reduce(function(a, b){ return a + b; }, 0);
       var inicio = performance.now();
+      if(musDl) musDl.start();
       rec.start(250);
       function quadro(agora){
         var decorrido = agora - inicio, acc = 0, idx = cenas.length - 1;
@@ -1806,6 +1944,7 @@
   }
 
   $("video-close").addEventListener("click", closeVideo);
+  $("video-music").addEventListener("click", musToggle);
   $("video-playpause").addEventListener("click", vidTogglePause);
   $("video-prev").addEventListener("click", function(){ vidGo(-1); });
   $("video-next").addEventListener("click", function(){ vidGo(1); });
