@@ -341,12 +341,169 @@
     border-radius:10px;background:var(--surface);color:var(--ink);font-size:1rem}
   .ia-sug{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface2)}
   .ia-sug pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;margin:8px 0;max-height:300px;overflow:auto}
+
+  /* ---------- redesign template elegante (2026-12-13) ---------- */
+  :root{
+    --bg:#f8f6ef; --surface:#ffffff; --surface2:#f3f1e7; --ink:#21392b; --muted:#5f6f63;
+    --line:#e3e0d2; --accent:#2e7d32; --accent-ink:#ffffff; --accent-soft:#e6f2e4;
+    --topbar:#fdfcf7; --topbar-ink:#21392b;
+    --shadow:0 2px 6px rgba(33,57,43,.07),0 14px 34px rgba(33,57,43,.08);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#101711; --surface:#1a231c; --surface2:#222e25; --ink:#e9f0e6; --muted:#a9b8aa;
+      --line:#2e3d31; --accent:#7fc97f; --accent-ink:#10240f; --accent-soft:#1e3524;
+      --topbar:#141d16; --topbar-ink:#e9f0e6; }
+  }
+  .wrap{max-width:1180px}
+  .topbar{border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+  .tbtn{color:var(--topbar-ink);border-radius:999px}
+  .tbtn:hover{background:var(--accent-soft)}
+  .tbtn.solid{background:var(--accent);color:var(--accent-ink);padding:9px 18px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:Georgia,serif;font-weight:700;
+    font-size:1.12rem;color:var(--ink);margin-right:8px}
+  .brand svg{width:38px;height:38px}
+  .brand small{display:block;font-family:inherit;font-size:.6rem;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--muted);font-weight:700}
+  @media (max-width:700px){ .brand small{display:none} .tbtn{padding:8px 9px;font-size:.86rem} }
+
+  /* hero */
+  .masthead{background:linear-gradient(115deg,#f3f7e9 0%,#e9f3df 45%,#fdf6e9 100%);color:var(--ink)}
+  @media (prefers-color-scheme: dark){
+    .masthead{background:linear-gradient(115deg,#16241a,#1d2f1e 55%,#2a2a1a)}
+  }
+  .masthead .wrap{padding:52px 16px 46px;text-align:left}
+  .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:36px;align-items:center}
+  @media (max-width:860px){ .hero{grid-template-columns:1fr} .masthead .wrap{padding:36px 16px 34px} }
+  .kicker{letter-spacing:.22em;text-transform:uppercase;font-size:.78rem;font-weight:800;color:var(--accent);margin:0 0 12px}
+  .hero .logo{display:block}
+  .hero .logo .logo-name{font-size:clamp(2.5rem,6.5vw,4.1rem);color:#1d4630;text-shadow:none;line-height:1.05}
+  @media (prefers-color-scheme: dark){ .hero .logo .logo-name{color:#dff0da} }
+  .hero .logo .logo-sub{color:var(--accent)}
+  .masthead p#blog-tagline{color:var(--muted);margin:16px 0 0;max-width:520px;font-size:1.08rem}
+  .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+  .btn-hero{background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;
+    padding:14px 28px;font-weight:800;font-size:1rem;box-shadow:0 10px 24px rgba(46,125,50,.28)}
+  .btn-hero:hover{filter:brightness(1.07)}
+  .hero-cats{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .hero-cats button{border:1.5px solid var(--line);background:rgba(255,255,255,.75);color:var(--ink);
+    border-radius:999px;padding:8px 15px;font-weight:700;font-size:.9rem;display:inline-flex;gap:7px;align-items:center}
+  @media (prefers-color-scheme: dark){ .hero-cats button{background:rgba(255,255,255,.06)} }
+  .hero-cats button:hover{border-color:var(--accent)}
+  .hero-art{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .hero-art .panel-art{border-radius:22px;padding:26px 18px;text-align:center;box-shadow:var(--shadow);
+    border:1px solid rgba(255,255,255,.6)}
+  .hero-art .panel-art svg{width:74px;height:74px}
+  .hero-art .panel-art b{display:block;font-family:Georgia,serif;margin-top:10px;font-size:1.02rem}
+  .hero-art .panel-art:nth-child(1){background:linear-gradient(150deg,#fff1e0,#ffd9ae);color:#9a3d06;transform:rotate(-1.2deg)}
+  .hero-art .panel-art:nth-child(2){background:linear-gradient(150deg,#f3e8ff,#ddc2fb);color:#5b21b6;transform:rotate(1.2deg) translateY(12px)}
+  .hero-art .panel-art:nth-child(3){background:linear-gradient(150deg,#e0f2fe,#b3ddf7);color:#075985;transform:rotate(1deg)}
+  .hero-art .panel-art:nth-child(4){background:linear-gradient(150deg,#dcfce7,#a9e8bd);color:#166534;transform:rotate(-1deg) translateY(12px)}
+  @media (max-width:520px){ .hero-art .panel-art svg{width:54px;height:54px} .hero-art .panel-art{padding:18px 10px} }
+
+  .catnav{top:57px}
+  @media (max-width:700px){ .catnav{top:53px} }
+  .catnav button.on{color:var(--accent)}
+
+  /* beneficios */
+  .benefits{background:var(--surface);border-bottom:1px solid var(--line)}
+  .benefits .wrap{display:grid;grid-template-columns:repeat(4,1fr);padding-top:8px;padding-bottom:8px}
+  .benefit{padding:22px 18px;text-align:center}
+  .benefit + .benefit{border-left:1px solid var(--line)}
+  .benefit svg{width:38px;height:38px}
+  .benefit b{display:block;margin:8px 0 4px;font-size:.98rem}
+  .benefit span{color:var(--muted);font-size:.87rem}
+  @media (max-width:860px){ .benefits .wrap{grid-template-columns:repeat(2,1fr)}
+    .benefit:nth-child(3){border-left:0} .benefit{border-top:1px solid var(--line)}
+    .benefit:nth-child(-n+2){border-top:0} }
+
+  /* secoes */
+  .home-sec{padding:44px 0 6px}
+  .home-sec .kicker{margin-bottom:6px}
+  .home-sec h2.big{font-family:Georgia,serif;font-size:clamp(1.7rem,4vw,2.3rem);margin:0;color:#1d4630}
+  @media (prefers-color-scheme: dark){ .home-sec h2.big{color:#dff0da} }
+  .home-sec .sub{color:var(--muted);margin:8px 0 24px}
+  .sec-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  @media (max-width:980px){ .sec-grid{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:540px){ .sec-grid{grid-template-columns:1fr} }
+  .sec-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;
+    box-shadow:var(--shadow);text-align:left;padding:0;color:var(--ink);display:flex;flex-direction:column;
+    transition:transform .15s,box-shadow .15s;width:100%}
+  .sec-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(33,57,43,.14)}
+  .sec-art{height:150px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .sec-art svg{width:88px;height:88px;position:relative;z-index:1}
+  .sec-art::before,.sec-art::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.45)}
+  .sec-art::before{width:150px;height:150px;left:-50px;top:-70px}
+  .sec-art::after{width:110px;height:110px;right:-40px;bottom:-60px}
+  .sec-art.receitas{background:linear-gradient(140deg,#ffe8cf,#ffc98f);color:#9a3d06}
+  .sec-art.historias{background:linear-gradient(140deg,#efe2ff,#cfa9f7);color:#5b21b6}
+  .sec-art.programas{background:linear-gradient(140deg,#dcf0fd,#9fd2f2);color:#075985}
+  .sec-art.vendas{background:linear-gradient(140deg,#d9f7e2,#93dfae);color:#166534}
+  .sec-body{padding:18px;display:flex;flex-direction:column;gap:7px;flex:1}
+  .sec-body b{font-family:Georgia,serif;font-size:1.18rem}
+  .sec-body .sec-desc{margin:0;color:var(--muted);font-size:.93rem;flex:1}
+  .sec-go{font-weight:800;color:var(--accent)}
+  .sec-count{font-size:.82rem;color:var(--muted);font-weight:700}
+
+  /* sobre */
+  .about-band{margin:44px 0 8px;background:linear-gradient(120deg,#eef6e6,#fdf6e9);
+    border:1px solid var(--line);border-radius:24px;padding:34px;display:grid;
+    grid-template-columns:auto minmax(0,1fr) minmax(0,.8fr);gap:30px;align-items:center}
+  @media (prefers-color-scheme: dark){ .about-band{background:linear-gradient(120deg,#1a2a1e,#26261a)} }
+  @media (max-width:860px){ .about-band{grid-template-columns:1fr;text-align:center;padding:26px 20px} }
+  .about-band .about-logo svg{width:118px;height:118px}
+  .about-band h2{font-family:Georgia,serif;font-size:1.9rem;margin:4px 0 10px;color:#1d4630}
+  @media (prefers-color-scheme: dark){ .about-band h2{color:#dff0da} }
+  .about-band p{color:var(--muted);margin:0}
+  .about-band .phrase{font-family:Georgia,serif;font-style:italic;color:var(--accent);font-size:1.15rem;margin-top:14px}
+  .about-points{display:grid;gap:14px;text-align:left}
+  .about-points div{display:flex;gap:12px;align-items:center;font-weight:700}
+  .about-points svg{width:40px;height:40px;flex:none;border:1.5px solid var(--accent);
+    border-radius:50%;padding:8px;color:var(--accent)}
+  .about-points span{display:block;font-weight:400;color:var(--muted);font-size:.88rem}
+
+  /* postagens em cartoes */
+  .layout{padding-top:36px}
+  .section-head h2{font-size:1.9rem;color:#1d4630}
+  @media (prefers-color-scheme: dark){ .section-head h2{color:#dff0da} }
+  .posts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px}
+  .posts-grid .date-head{grid-column:1/-1;margin:6px 0 0}
+  .post{padding:0;overflow:hidden;display:flex;flex-direction:column;margin-bottom:0;border-radius:20px}
+  .post .cover{height:180px;max-height:none;margin:0;border-radius:0}
+  .post .cover-art{height:180px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .post .cover-art svg{width:84px;height:84px;position:relative;z-index:1}
+  .post .cover-art::before{content:"";position:absolute;width:170px;height:170px;border-radius:50%;
+    background:rgba(255,255,255,.45);right:-60px;top:-80px}
+  .post-body{padding:18px;display:flex;flex-direction:column;flex:1}
+  .post h3{font-size:1.28rem}
+  .post .excerpt{color:var(--muted);flex:1}
+  .btn{border-radius:999px}
+  .widget{border-radius:20px}
+  .reading{border-radius:22px;padding:36px}
+  @media (max-width:600px){ .reading{padding:22px} }
+
+  /* rodape */
+  footer{background:linear-gradient(120deg,#2e5d3a,#1d4630);color:#dcead9;border-top:0;
+    text-align:left;padding:44px 0 0;margin-top:20px}
+  footer .foot-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:30px;padding-bottom:30px}
+  @media (max-width:760px){ footer .foot-grid{grid-template-columns:1fr} }
+  footer .foot-logo{justify-content:flex-start;color:#fff;font-size:1.35rem}
+  footer .foot-logo svg{width:44px;height:44px}
+  footer p{color:#bcd4ba}
+  footer h4{margin:0 0 12px;color:#fff;font-family:Georgia,serif;font-size:1.05rem}
+  footer nav{flex-direction:column;align-items:flex-start;margin:0;gap:2px}
+  footer nav button{color:#dcead9;padding:5px 0}
+  footer nav button:hover{background:none;color:#fff;text-decoration:underline}
+  footer .foot-base{border-top:1px solid rgba(255,255,255,.22);text-align:center;
+    padding:16px;font-size:.88rem;color:#bcd4ba}
+  footer .foot-phrase{font-family:Georgia,serif;font-style:italic;font-size:1.2rem;color:#fff}
 </style>
 </head>
 <body>
 
 <div class="topbar">
   <div class="wrap">
+    <span class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#263238"/><circle cx="22" cy="22" r="11" fill="#f57c00"/><circle cx="42" cy="22" r="11" fill="#7e22ce"/><circle cx="22" cy="42" r="11" fill="#0369a1"/><circle cx="42" cy="42" r="11" fill="#15803d"/><circle cx="32" cy="32" r="7" fill="#ffffff"/></svg><span>Nossas Novidades<small>Conteúdo autoral</small></span></span>
     <button type="button" class="tbtn" id="tb-home">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
       Início</button>
@@ -365,16 +522,31 @@
 </div>
 
 <header class="masthead">
-  <svg class="deco" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 1000 220" aria-hidden="true">
-    <circle cx="90" cy="40" r="70" fill="#fff"/><circle cx="920" cy="180" r="95" fill="#fff"/>
-    <circle cx="800" cy="30" r="34" fill="#fff"/><circle cx="200" cy="200" r="44" fill="#fff"/>
-    <circle cx="500" cy="-30" r="60" fill="#fff"/>
-  </svg>
   <div class="wrap">
-    <div class="logo"><svg viewBox="0 0 64 64" role="img" aria-label="Logo Nossas Novidades"><rect width="64" height="64" rx="14" fill="#263238"/><circle cx="22" cy="22" r="11" fill="#f57c00"/><circle cx="42" cy="22" r="11" fill="#7e22ce"/><circle cx="22" cy="42" r="11" fill="#0369a1"/><circle cx="42" cy="42" r="11" fill="#15803d"/><circle cx="32" cy="32" r="7" fill="#ffffff"/></svg>
-      <h1 id="blog-title" class="logo-name">Nossas Novidades<span class="logo-sub">Receitas · Histórias · Programas · Vendas</span></h1>
+    <div class="hero">
+      <div>
+        <p class="kicker">Receitas · Histórias · Programas · Vendas</p>
+        <div class="logo">
+          <h1 id="blog-title" class="logo-name">Nossas Novidades<span class="logo-sub">Receitas · Histórias · Programas · Vendas</span></h1>
+        </div>
+        <p id="blog-tagline"></p>
+        <div class="hero-actions">
+          <button type="button" class="btn-hero" id="hero-posts">Ver postagens →</button>
+        </div>
+        <div class="hero-cats">
+          <button type="button" data-cat="receitas"><span class="dot receitas"></span>Receitas Autorais</button>
+          <button type="button" data-cat="historias"><span class="dot historias"></span>Histórias Autorais</button>
+          <button type="button" data-cat="programas"><span class="dot programas"></span>Nossos Programas</button>
+          <button type="button" data-cat="vendas"><span class="dot vendas"></span>Vendas e Ganhos</button>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="panel-art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16"/><path d="M5 17a7 7 0 0 1 14 0"/><path d="M12 10V8"/><circle cx="12" cy="6.5" r="1.3"/><path d="M3 20h18"/></svg><b>Receitas Autorais</b></div>
+        <div class="panel-art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2Z"/><path d="M12 6v14"/></svg><b>Histórias Autorais</b></div>
+        <div class="panel-art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="m10 8 5 2.5-5 2.5Z"/><path d="M9 21h6"/></svg><b>Nossos Programas</b></div>
+        <div class="panel-art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10"/><path d="M11 20V4"/><path d="M17 20v-8"/><path d="M3 20h18"/></svg><b>Vendas e Ganhos</b></div>
+      </div>
     </div>
-    <p id="blog-tagline"></p>
   </div>
 </header>
 
@@ -382,12 +554,43 @@
   <div class="wrap" id="catnav"></div>
 </nav>
 
+
+<section class="benefits" aria-label="Benefícios">
+  <div class="wrap">
+    <div class="benefit" style="color:#c2410c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16"/><path d="M5 17a7 7 0 0 1 14 0"/><path d="M12 10V8"/><circle cx="12" cy="6.5" r="1.3"/><path d="M3 20h18"/></svg><b style="color:var(--ink)">Receitas próprias</b><span>Feitas e testadas em casa, passo a passo.</span></div>
+    <div class="benefit" style="color:#7e22ce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2Z"/><path d="M12 6v14"/></svg><b style="color:var(--ink)">Histórias autorais</b><span>Contos originais, para ler e ouvir.</span></div>
+    <div class="benefit" style="color:#0369a1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="m10 8 5 2.5-5 2.5Z"/><path d="M9 21h6"/></svg><b style="color:var(--ink)">Programas úteis</b><span>Novidades e bastidores dos nossos programas.</span></div>
+    <div class="benefit" style="color:#15803d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10"/><path d="M11 20V4"/><path d="M17 20v-8"/><path d="M3 20h18"/></svg><b style="color:var(--ink)">Vendas e ganhos</b><span>Resultados, aprendizados e conquistas.</span></div>
+  </div>
+</section>
 <div class="wrap"><p class="sb-notice" id="sb-notice" hidden></p></div>
 
 <!-- ===================== BLOG ===================== -->
 <main id="view-blog" class="wrap">
+  <div id="home-extra">
+    <section class="home-sec" aria-label="Nossas seções">
+      <p class="kicker">Nossos temas</p>
+      <h2 class="big">Quatro jeitos de compartilhar novidades</h2>
+      <p class="sub">Escolha uma seção e veja as postagens dela.</p>
+      <div class="sec-grid" id="section-cards"></div>
+    </section>
+    <section class="about-band" aria-label="Sobre o blog">
+      <div class="about-logo"><svg viewBox="0 0 64 64" role="img" aria-label="Logo Nossas Novidades"><rect width="64" height="64" rx="14" fill="#263238"/><circle cx="22" cy="22" r="11" fill="#f57c00"/><circle cx="42" cy="22" r="11" fill="#7e22ce"/><circle cx="22" cy="42" r="11" fill="#0369a1"/><circle cx="42" cy="42" r="11" fill="#15803d"/><circle cx="32" cy="32" r="7" fill="#ffffff"/></svg></div>
+      <div>
+        <p class="kicker">Sobre o blog</p>
+        <h2 id="about-band-name">Nossas Novidades</h2>
+        <p id="about-band-text"></p>
+        <p class="phrase">Porque compartilhar também é cuidar. ♥</p>
+      </div>
+      <div class="about-points">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16"/><path d="M5 17a7 7 0 0 1 14 0"/><path d="M12 10V8"/><circle cx="12" cy="6.5" r="1.3"/><path d="M3 20h18"/></svg><div>Receitas próprias<span>criadas e testadas por nós</span></div></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2Z"/><path d="M12 6v14"/></svg><div>Histórias autorais<span>contos originais para reler</span></div></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10"/><path d="M11 20V4"/><path d="M17 20v-8"/><path d="M3 20h18"/></svg><div>Vendas e ganhos<span>resultados e aprendizados</span></div></div>
+      </div>
+    </section>
+  </div>
   <div class="layout" id="blog-layout">
-    <section aria-label="Postagens">
+    <section aria-label="Postagens" id="posts-anchor">
       <div class="section-head">
         <h2 id="list-title">Postagens recentes</h2>
         <p id="list-desc"></p>
@@ -1201,21 +1404,36 @@
   }
 
   /* ---------- rendering: blog ---------- */
+  var CAT_ART = {
+    receitas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16"/><path d="M5 17a7 7 0 0 1 14 0"/><path d="M12 10V8"/><circle cx="12" cy="6.5" r="1.3"/><path d="M3 20h18"/></svg>',
+    historias:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2Z"/><path d="M12 6v14"/></svg>',
+    programas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="m10 8 5 2.5-5 2.5Z"/><path d="M9 21h6"/></svg>',
+    vendas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10"/><path d="M11 20V4"/><path d="M17 20v-8"/><path d="M3 20h18"/></svg>'
+  };
   function renderChrome(){
     document.title = state.settings.name;
     $("blog-title").innerHTML = esc(state.settings.name) +
       '<span class="logo-sub">Receitas · Histórias · Programas · Vendas</span>';
     $("blog-tagline").textContent = state.settings.tagline;
     $("about-text").textContent = state.settings.about;
+    if($("about-band-text")) $("about-band-text").textContent = state.settings.about;
+    if($("about-band-name")) $("about-band-name").textContent = state.settings.name;
     var logoMini = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#263238"/><circle cx="22" cy="22" r="11" fill="#f57c00"/><circle cx="42" cy="22" r="11" fill="#7e22ce"/><circle cx="22" cy="42" r="11" fill="#0369a1"/><circle cx="42" cy="42" r="11" fill="#15803d"/><circle cx="32" cy="32" r="7" fill="#ffffff"/></svg>';
     $("blog-footer").innerHTML =
-      '<div class="foot-logo">'+logoMini+'<span>'+esc(state.settings.name)+'</span></div>'+
-      '<nav>'+state.categories.map(function(c){
+      '<div class="wrap"><div class="foot-grid">'+
+      '<div><div class="foot-logo">'+logoMini+'<span>'+esc(state.settings.name)+'</span></div>'+
+      '<p>'+esc(state.settings.tagline||"")+'</p>'+
+      '<p class="foot-phrase">Novidades feitas com carinho, para você. ♥</p></div>'+
+      '<div><h4>Seções</h4><nav>'+state.categories.map(function(c){
         return '<button type="button" data-cat="'+c.id+'">'+esc(c.name)+'</button>';
-      }).join("")+'<button type="button" data-admin="1">Área do administrador</button></nav>'+
-      '<p style="margin:4px 0 0">'+esc(state.settings.tagline||"")+'</p>'+
-      '<p style="margin:4px 0 0">© '+new Date().getFullYear()+' '+esc(state.settings.name)+
-      ' · Receitas, histórias, programas e vendas — conteúdo autoral.</p>';
+      }).join("")+'</nav></div>'+
+      '<div><h4>O blog</h4><nav>'+
+      '<button type="button" data-cat="todas">Postagens recentes</button>'+
+      '<button type="button" data-admin="1">Área do administrador</button></nav>'+
+      '<p>Receitas, histórias, programas e vendas — conteúdo autoral, com leitura em voz alta e assistente de IA.</p></div>'+
+      '</div></div>'+
+      '<div class="foot-base">© '+new Date().getFullYear()+' '+esc(state.settings.name)+
+      ' · Conteúdo autoral.</div>';
     var pix = (state.settings.pix||"").trim();
     $("pix-widget").hidden = !pix;
     if(pix) $("pix-key").textContent = pix;
@@ -1237,6 +1455,14 @@
       return '<li><button type="button" data-cat="'+c.id+'"><span class="dot '+c.id+'"></span>'+
         esc(c.name)+'<span class="count">'+n+'</span></button></li>';
     }).join("");
+    if($("section-cards")) $("section-cards").innerHTML = state.categories.map(function(c){
+      var n = pubs.filter(function(p){return p.category===c.id;}).length;
+      return '<button type="button" class="sec-card" data-cat="'+c.id+'">'+
+        '<span class="sec-art '+c.id+'">'+(CAT_ART[c.id]||"")+'</span>'+
+        '<span class="sec-body"><b>'+esc(c.name)+'</b><span class="sec-desc">'+esc(c.desc||"")+'</span>'+
+        '<span class="sec-count">'+(n===1?"1 postagem":n+" postagens")+'</span>'+
+        '<span class="sec-go">Ver postagens →</span></span></button>';
+    }).join("");
     var rec = pubs.slice(0,5);
     $("recent-list").innerHTML = rec.length ? rec.map(function(p){
       return '<li><button type="button" data-open="'+esc(p.id)+'">'+esc(p.title)+
@@ -1257,6 +1483,7 @@
   }
 
   function renderPosts(){
+    if($("home-extra")) $("home-extra").hidden = !(ui.cat==="todas" && !ui.query);
     var pubs = published();
     var list = pubs;
     if(ui.cat!=="todas") list = list.filter(function(p){return p.category===ui.cat;});
@@ -1289,7 +1516,9 @@
       if(day!==lastDay){ html += '<p class="date-head">'+esc(day)+'</p>'; lastDay=day; }
       var c = catById(p.category);
       html += '<article class="post">'+
-        (p.cover ? '<img class="cover" src="'+esc(p.cover)+'" alt="Foto de capa: '+esc(p.title)+'" />' : '')+
+        (p.cover ? '<img class="cover" src="'+esc(p.cover)+'" alt="Foto de capa: '+esc(p.title)+'" />'
+                 : '<div class="cover-art sec-art '+c.id+'" aria-hidden="true">'+(CAT_ART[c.id]||"")+'</div>')+
+        '<div class="post-body">'+
         '<button type="button" class="chip '+c.id+'" data-cat="'+c.id+'">'+esc(c.name)+'</button>'+
         '<h3><button type="button" data-open="'+esc(p.id)+'">'+esc(p.title)+'</button></h3>'+
         '<p class="meta">Postado por '+esc(state.settings.author)+' · '+esc(day)+' · ⏱ '+readingTime(p)+'</p>'+
@@ -1297,10 +1526,10 @@
         '<div class="post-foot"><button type="button" class="btn primary small" data-open="'+esc(p.id)+'">Ler mais →</button>'+
         '<button type="button" class="btn small" data-listen="'+esc(p.id)+'">🔊 Ouvir</button>'+
         shareButtons(p)+
-        '<button type="button" class="btn small" data-edit="'+esc(p.id)+'">Editar</button></div>'+
+        '<button type="button" class="btn small" data-edit="'+esc(p.id)+'">Editar</button></div></div>'+
         '</article>';
     });
-    $("posts-list").innerHTML = html;
+    $("posts-list").innerHTML = '<div class="posts-grid">'+html+'</div>';
   }
 
   function bodyHTML(text){
@@ -1362,6 +1591,7 @@
     $("view-login").hidden = true;
     $("view-blog").hidden = false;
     $("blog-layout").hidden = !!reading;
+    if($("home-extra")) $("home-extra").hidden = !!reading || !(ui.cat==="todas" && !ui.query);
     $("reading-wrap").hidden = !reading;
     if(!reading){ renderChrome(); renderPosts(); }
   }
@@ -1573,7 +1803,7 @@
     hide("#blog-layout",false); hide("#reading-wrap",true);
     hide("#confirm-overlay",true); hide("#toast",true); hide("#ia-box",true);
     hide("#audio-bar",true); hide("#back-top",true);
-    ["#posts-list","#catnav","#label-list","#recent-list","#admin-posts","#stats","#cat-bars","#cat-admin","#reading","#more-posts"]
+    ["#posts-list","#section-cards","#catnav","#label-list","#recent-list","#admin-posts","#stats","#cat-bars","#cat-admin","#reading","#more-posts"]
       .forEach(function(sel){ var el=clone.querySelector(sel); if(el) el.innerHTML=""; });
     clone.querySelectorAll("input,textarea").forEach(function(el){
       if(el.type!=="checkbox") el.removeAttribute("value");
@@ -1647,7 +1877,9 @@
   });
 
   /* ---------- events ---------- */
-  function goCat(cat){ ui.cat=cat; ui.query=""; $("search-input").value=""; showBlog(false); window.scrollTo(0,0); }
+  function goCat(cat){ ui.cat=cat; ui.query=""; $("search-input").value=""; showBlog(false);
+    var alvo=$("posts-anchor"); if(alvo) alvo.scrollIntoView({behavior:"smooth",block:"start"});
+    else window.scrollTo(0,0); }
   document.addEventListener("click",function(ev){
     var t=ev.target.closest("[data-cat],[data-open],[data-edit],[data-del],[data-toggle],[data-new],[data-admin],[data-clear-search],[data-listen],[data-copy]");
     if(!t) return;
@@ -1703,7 +1935,8 @@
     }
   });
 
-  $("tb-home").addEventListener("click",function(){ goCat("todas"); });
+  $("tb-home").addEventListener("click",function(){ goCat("todas"); window.scrollTo({top:0,behavior:"smooth"}); });
+  if($("hero-posts")) $("hero-posts").addEventListener("click",function(){ goCat("todas"); });
   $("tb-admin").addEventListener("click",function(){ showAdmin("overview"); });
   $("tb-new").addEventListener("click",function(){ openEditor(null); });
   $("tb-download").addEventListener("click",downloadIndex);
