@@ -301,6 +301,16 @@
   .ad-slot .ad-box{border:1.5px dashed var(--line);border-radius:10px;padding:26px 10px;background:var(--surface2)}
   .pix-key{word-break:break-all;background:var(--surface2);border:1px solid var(--line);
     border-radius:9px;padding:9px 11px;font-size:.9rem;margin:0 0 10px}
+  .shopee-btn{display:inline-block;background:#ee4d2d;color:#fff!important;font-weight:700;
+    border-radius:10px;padding:11px 18px;text-decoration:none;text-align:center}
+  .shopee-btn:hover{background:#d73211}
+  .shopee-note{font-size:.78rem;color:var(--muted);margin-top:8px}
+  .shopee-banner{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px 18px;margin:0 0 18px;box-shadow:var(--shadow)}
+  .shopee-banner b{font-family:Georgia,serif;font-size:1.1rem;display:block;margin-bottom:4px}
+  .shopee-banner p{color:var(--muted);margin:0 0 12px}
+  .shopee-post{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface2);
+    padding:16px 18px;margin:20px 0 4px;text-align:center}
   .back-top{position:fixed;right:16px;bottom:16px;z-index:55;width:48px;height:48px;border-radius:50%;
     border:0;background:var(--accent);color:var(--accent-ink);font-size:1.25rem;font-weight:700;
     box-shadow:0 6px 18px rgba(0,0,0,.3)}
@@ -774,6 +784,7 @@
         <h2 id="list-title">Postagens recentes</h2>
         <p id="list-desc"></p>
       </div>
+      <div class="shopee-banner" id="vendas-shopee" hidden></div>
       <div id="posts-list"></div>
     </section>
     <aside class="side">
@@ -797,6 +808,12 @@
         <p style="margin-bottom:10px">Se você gosta do conteúdo, pode apoiar com qualquer valor pelo Pix:</p>
         <p class="pix-key" id="pix-key"></p>
         <button type="button" class="btn primary small" id="pix-copy">Copiar chave Pix</button>
+      </div>
+      <div class="widget" id="shopee-widget" hidden>
+        <h3>🛍️ Achadinhos na Shopee</h3>
+        <p style="margin-bottom:12px">Produtos que indicamos, com preço bom, direto na Shopee:</p>
+        <a class="shopee-btn" id="shopee-widget-btn" href="#" target="_blank" rel="sponsored nofollow noopener">Ver achadinhos na Shopee</a>
+        <p class="shopee-note">Links de afiliado: você não paga nada a mais e ajuda a página.</p>
       </div>
       <div class="widget ad-slot" id="ad-widget" hidden>
         <h3>Publicidade</h3>
@@ -936,6 +953,11 @@
           <textarea id="ed-body" placeholder="Escreva aqui…&#10;&#10;Dicas: linha em branco separa parágrafos. Comece uma linha com ## para criar um subtítulo, com - para itens de lista e use **palavra** para negrito."></textarea>
           <p class="hint"><span id="ed-words">0 palavras</span> · O resumo na página inicial é criado automaticamente a partir do começo do texto.</p>
         </div>
+        <div class="field">
+          <label for="ed-shopee">Link do produto na Shopee (afiliado, opcional)</label>
+          <input type="url" id="ed-shopee" placeholder="Cole o link de afiliado deste produto — aparece o botão “Ver na Shopee” no fim da postagem" />
+          <p class="hint">Só preencha quando a postagem falar de um produto específico. Sem link aqui, nenhum botão de compra aparece na postagem.</p>
+        </div>
         <div class="form-actions">
           <button type="button" class="btn" id="ed-ia">🤖 IA ajudar a escrever</button>
           <button type="button" class="btn primary" id="ed-publish">Publicar</button>
@@ -970,6 +992,15 @@
           <label for="set-pix">Chave Pix de apoio (opcional)</label>
           <input type="text" id="set-pix" placeholder="Sua chave Pix — aparece o botão de apoio na barra lateral" />
           <p class="hint">Quem gostar do conteúdo pode apoiar com qualquer valor pelo Pix.</p>
+        </div>
+        <div class="field">
+          <label for="set-shopee">Link de afiliado Shopee (achadinhos)</label>
+          <input type="url" id="set-shopee" placeholder="Cole seu link de afiliado da Shopee — aparece na barra lateral e em Vendas e Ganhos" />
+          <p class="hint">Como gerar: no app Shopee, entre em <strong>Shopee Afiliados</strong>, escolha um produto ou a vitrine e toque em compartilhar/copiar link — cole aqui o link gerado. Em cada postagem de produto, cole o link daquele produto no editor.</p>
+        </div>
+        <div class="field">
+          <label for="set-shopee-texto">Texto do botão da Shopee (opcional)</label>
+          <input type="text" id="set-shopee-texto" placeholder="Ex.: Ver achadinhos na Shopee" />
         </div>
         <div class="field">
           <label for="set-adsense">Código do AdSense (opcional, ex.: ca-pub-1234567890123456)</label>
@@ -1191,14 +1222,16 @@
       resumo: typeof p.resumo==="string" ? p.resumo.slice(0,280) : "",
       tags: Array.isArray(p.tags) ? p.tags.filter(function(t){return typeof t==="string";}).slice(0,15) : [],
       destaque: !!p.destaque,
-      extra: (p.extra && typeof p.extra==="object" && !Array.isArray(p.extra)) ? p.extra : {},
+      extra: (function(){ var ex=(p.extra && typeof p.extra==="object" && !Array.isArray(p.extra)) ? p.extra : {};
+        if(typeof ex.shopee!=="string" || !/^https?:\/\/[^\s"'<>]+$/.test(ex.shopee.trim())) delete ex.shopee;
+        else ex.shopee=ex.shopee.trim().slice(0,500); return ex; })(),
       origem: typeof p.origem==="string" ? p.origem.slice(0,300) : "",
       pubEm: typeof p.pubEm==="string" ? p.pubEm : null,
       statusDb: typeof p.statusDb==="string" ? p.statusDb : ""
     };
   }
   state.posts = state.posts.map(cleanPost).filter(Boolean);
-  ["name","tagline","author","about","pix","adsense","temaCor"].forEach(function(k){
+  ["name","tagline","author","about","pix","adsense","temaCor","shopeeAfiliado","shopeeTexto"].forEach(function(k){
     if(typeof state.settings[k]!=="string") state.settings[k]="";
   });
   if(!state.settings.name) state.settings.name="Nossas Novidades";
@@ -1408,6 +1441,8 @@
     if(cfg.blog_sobre) state.settings.about = String(cfg.blog_sobre).slice(0,600);
     if(cfg.blog_pix) state.settings.pix = String(cfg.blog_pix).slice(0,200);
     if(cfg.blog_adsense) state.settings.adsense = String(cfg.blog_adsense).slice(0,60);
+    if(cfg.blog_shopee_afiliado) state.settings.shopeeAfiliado = String(cfg.blog_shopee_afiliado).slice(0,500);
+    if(cfg.blog_shopee_texto) state.settings.shopeeTexto = String(cfg.blog_shopee_texto).slice(0,80);
     if(cfg.blog_tema_cor) state.settings.temaCor = String(cfg.blog_tema_cor).slice(0,20);
     try{
       var cats = JSON.parse(cfg.blog_categorias || "null");
@@ -2306,6 +2341,17 @@
         'aria-pressed="'+(x.id===t.id)+'"><i style="background:'+x.cor+'"></i>'+x.nome+'</button>';
     }).join("");
   }
+  /* ---------- afiliado Shopee ---------- */
+  function linkShopeeOk(u){
+    u = String(u||"").trim();
+    return /^https?:\/\/[^\s"'<>]+$/.test(u) ? u.slice(0,500) : "";
+  }
+  function shopeeBtnHTML(url, texto){
+    return '<a class="shopee-btn" href="'+esc(url)+'" target="_blank" '+
+      'rel="sponsored nofollow noopener">'+esc(texto)+'</a>'+
+      '<p class="shopee-note">Links de afiliado: você não paga nada a mais e ajuda a página.</p>';
+  }
+
   function renderChrome(){
     aplicarTemaCor();
     if($("admin-blog-name")) $("admin-blog-name").textContent = state.settings.name;
@@ -2335,6 +2381,10 @@
     var pix = (state.settings.pix||"").trim();
     $("pix-widget").hidden = !pix;
     if(pix) $("pix-key").textContent = pix;
+    var shp = linkShopeeOk(state.settings.shopeeAfiliado);
+    $("shopee-widget").hidden = !shp;
+    if(shp){ var sb2=$("shopee-widget-btn"); sb2.href=shp;
+      sb2.textContent=(state.settings.shopeeTexto||"").trim() || "Ver achadinhos na Shopee"; }
     var ads = (state.settings.adsense||"").trim();
     var adsOk = /^ca-pub-\d{10,}$/.test(ads);
     $("ad-widget").hidden = !adsOk;
@@ -2382,6 +2432,14 @@
 
   function renderPosts(){
     if($("home-extra")) $("home-extra").hidden = !(ui.cat==="todas" && !ui.query);
+    var shpGeral = linkShopeeOk(state.settings.shopeeAfiliado);
+    var vb = $("vendas-shopee");
+    if(vb){
+      vb.hidden = !(ui.cat==="vendas" && !ui.query && shpGeral);
+      if(!vb.hidden) vb.innerHTML = '<b>🛍️ Achadinhos na Shopee</b>'+
+        '<p>Veja os produtos que indicamos e ajude a página comprando pelo nosso link:</p>'+
+        shopeeBtnHTML(shpGeral, (state.settings.shopeeTexto||"").trim() || "Ver achadinhos na Shopee");
+    }
     var pubs = published();
     var list = pubs;
     if(ui.cat!=="todas") list = list.filter(function(p){return p.category===ui.cat;});
@@ -2466,6 +2524,9 @@
       videoButtons(p)+shareButtons(p)+'</div>'+
       (p.cover ? '<img class="cover" src="'+esc(p.cover)+'" alt="Foto de capa: '+esc(p.title)+'" />' : '')+
       '<div class="body-text">'+bodyHTML(p.body)+'</div>'+
+      (linkShopeeOk(p.extra && p.extra.shopee)
+        ? '<div class="shopee-post"><p style="margin:0 0 12px"><strong>Gostou? Veja este produto na Shopee:</strong></p>'+
+          shopeeBtnHTML(linkShopeeOk(p.extra.shopee), "Ver na Shopee")+'</div>' : '')+
       '<div class="post-foot"><button type="button" class="btn small" data-listen="'+esc(p.id)+'">🔊 Ouvir postagem</button>'+
       videoButtons(p)+shareButtons(p)+
       '<button type="button" class="btn small" data-edit="'+esc(p.id)+'">Editar esta postagem</button></div>';
@@ -2628,6 +2689,7 @@
     $("ed-cat").value = p ? p.category : (ui.cat!=="todas" ? ui.cat : state.categories[0].id);
     $("ed-status").value = p ? p.status : "publicado";
     $("ed-body").value = p ? p.body : "";
+    $("ed-shopee").value = (p && p.extra && p.extra.shopee) ? p.extra.shopee : "";
     ui.coverData = p && p.cover ? p.cover : "";
     updateCoverPrev(); updateWords();
     showAdmin("editor");
@@ -2649,19 +2711,27 @@
     if(!title){ toast("Dê um título para a postagem."); $("ed-title").focus(); return; }
     if(!body){ toast("Escreva o texto da postagem."); $("ed-body").focus(); return; }
     var status = forceStatus || $("ed-status").value;
+    var shopeeLink = $("ed-shopee").value.trim();
+    if(shopeeLink && !linkShopeeOk(shopeeLink)){
+      toast("O link da Shopee não parece válido. Cole o link completo, começando com https://");
+      $("ed-shopee").focus(); return;
+    }
     var post = null;
     if(ui.editingId){
       state.posts.forEach(function(p){
         if(p.id===ui.editingId){
           p.title=title; p.body=body; p.category=$("ed-cat").value;
           p.status=status; p.cover=ui.coverData; p.updated=Date.now();
+          if(!p.extra || typeof p.extra!=="object") p.extra={};
+          if(shopeeLink) p.extra.shopee=shopeeLink; else delete p.extra.shopee;
           post=p;
         }
       });
     }
     if(!post){
       post = cleanPost({ id:newId(), title:title, body:body, category:$("ed-cat").value,
-        status:status, cover:ui.coverData, date:Date.now(), updated:Date.now() });
+        status:status, cover:ui.coverData, date:Date.now(), updated:Date.now(),
+        extra: shopeeLink ? {shopee:shopeeLink} : {} });
       state.posts.unshift(post);
     }
     ui.editingId=null;
@@ -2697,10 +2767,16 @@
     $("set-about").value=state.settings.about;
     $("set-pix").value=state.settings.pix||"";
     $("set-adsense").value=state.settings.adsense||"";
+    $("set-shopee").value=state.settings.shopeeAfiliado||"";
+    $("set-shopee-texto").value=state.settings.shopeeTexto||"";
     var gs=$("ganhos-status");
     if(gs) gs.innerHTML =
       '<div class="note">💚 <strong>Pix de apoio:</strong> '+
         ((state.settings.pix||"").trim() ? "ligado — o botão de apoio já aparece na página." : "ainda vazio — preencha abaixo para o botão aparecer.")+'</div>'+
+      '<div class="note">🛍️ <strong>Shopee Afiliados:</strong> '+
+        (linkShopeeOk(state.settings.shopeeAfiliado)
+          ? "link configurado — os achadinhos já aparecem na barra lateral e em Vendas e Ganhos."
+          : "ainda sem link — gere no app Shopee Afiliados (compartilhar/copiar link) e cole abaixo.")+'</div>'+
       '<div class="note">📣 <strong>AdSense:</strong> '+
         ((state.settings.adsense||"").trim() ? "código preenchido — a área de publicidade aparece na página." : "ainda vazio — a área de publicidade fica escondida até aprovar e preencher.")+'</div>';
   }
@@ -2764,7 +2840,7 @@
           else { state.posts.unshift(p); byId[p.id]=p; importados.push(p); added++; }
         });
         if(data.settings && typeof data.settings==="object"){
-          ["name","tagline","author","about","pix","adsense","temaCor"].forEach(function(k){
+          ["name","tagline","author","about","pix","adsense","temaCor","shopeeAfiliado","shopeeTexto"].forEach(function(k){
             if(typeof data.settings[k]==="string" && data.settings[k].trim())
               state.settings[k]=data.settings[k].slice(0,600);
           });
@@ -3001,9 +3077,18 @@
       blog_autor:state.settings.author, blog_sobre:state.settings.about}, "Páginas salvas no banco!");
   });
   $("ganhos-save").addEventListener("click",function(){
+    var shpNovo=$("set-shopee").value.trim();
+    if(shpNovo && !linkShopeeOk(shpNovo)){
+      toast("O link de afiliado Shopee não parece válido. Cole o link completo, começando com https://");
+      $("set-shopee").focus(); return;
+    }
     state.settings.pix=$("set-pix").value.trim();
     state.settings.adsense=$("set-adsense").value.trim();
-    salvarConfiguracoes({blog_pix:state.settings.pix, blog_adsense:state.settings.adsense},
+    state.settings.shopeeAfiliado=shpNovo;
+    state.settings.shopeeTexto=$("set-shopee-texto").value.trim().slice(0,80);
+    salvarConfiguracoes({blog_pix:state.settings.pix, blog_adsense:state.settings.adsense,
+      blog_shopee_afiliado:state.settings.shopeeAfiliado,
+      blog_shopee_texto:state.settings.shopeeTexto},
       "Ganhos salvos no banco!");
   });
   $("tema-cores").addEventListener("click",function(ev){
