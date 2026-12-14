@@ -967,7 +967,7 @@
           <label for="ed-shopee">Link do produto na Shopee (afiliado, opcional)</label>
           <input type="url" id="ed-shopee" placeholder="Cole o link de afiliado deste produto — aparece o botão “Ver na Shopee” no fim da postagem" />
           <p class="hint" id="ed-shopee-sug"></p>
-          <p class="hint">A página sugere um produto relacionado ao artigo automaticamente. Procure esse produto no app Shopee Afiliados, gere o link e cole aqui: é esse link que gera comissão. Sem link aqui, o botão usa o link geral de achadinhos (se houver) ou uma busca na Shopee, sem comissão deste produto.</p>
+          <p class="hint">A página sugere um produto relacionado ao artigo automaticamente, já com seu link de afiliado gerando comissão. Cole um link aqui só se quiser trocar por um produto específico desta postagem.</p>
         </div>
         <div class="form-actions">
           <button type="button" class="btn" id="ed-ia">🤖 IA ajudar a escrever</button>
@@ -1007,7 +1007,7 @@
         <div class="field">
           <label for="set-shopee">Link de afiliado Shopee (achadinhos)</label>
           <input type="url" id="set-shopee" placeholder="Cole seu link de afiliado da Shopee — aparece na barra lateral e em Vendas e Ganhos" />
-          <p class="hint">Como gerar: no app Shopee, entre em <strong>Shopee Afiliados</strong>, escolha um produto ou a vitrine e toque em compartilhar/copiar link — cole aqui o link gerado. Em cada postagem, a página sugere um produto relacionado ao artigo; cole no editor o link daquele produto para gerar comissão. Sem link de afiliado, o botão do artigo leva a uma busca na Shopee e <strong>não gera comissão</strong>.</p>
+          <p class="hint">Os produtos sugeridos em cada artigo já vêm com seus links de afiliado, gerando comissão. Este link geral é opcional, para a barra lateral e Vendas e Ganhos: gere no app Shopee Afiliados (compartilhar/copiar link) e cole aqui. No editor de cada postagem, colar um link específico troca o produto sugerido.</p>
         </div>
         <div class="field">
           <label for="set-shopee-texto">Texto do botão da Shopee (opcional)</label>
@@ -2416,6 +2416,75 @@
     ],
     vendas: []
   };
+
+  /* Links reais de afiliado do Alexandre (gerados na conta dele, 2026-12-14). */
+  var AFILIADO = {
+    frigideira: "https://s.shopee.com.br/7KzJRlES9r",
+    formaBolo: "https://s.shopee.com.br/115Fu8TMRH",
+    massas: "https://s.shopee.com.br/70MT3BaqPi",
+    arroz: "https://s.shopee.com.br/8KrqderV4o",
+    pressao: "https://s.shopee.com.br/4LLhsKNmlB",
+    cafeteira: "https://s.shopee.com.br/80F0F5II6t",
+    liquidificador: "https://s.shopee.com.br/70MT3GUYuw",
+    potes: "https://s.shopee.com.br/AAJUp6ZdIf",
+    churrasco: "https://s.shopee.com.br/LpZ731nOD",
+    airFryer: "https://s.shopee.com.br/qlphyz92A",
+    utensilios: "https://s.shopee.com.br/3LTAgayVIH",
+    romance: "https://s.shopee.com.br/4B2Hg8hjDN",
+    terror: "https://s.shopee.com.br/9AQxdLFUSF",
+    infantil: "https://s.shopee.com.br/4Vf84mNz48",
+    aventura: "https://s.shopee.com.br/115FuMfNB3",
+    historias: "https://s.shopee.com.br/9AQxdO4zx6",
+    suporte: "https://s.shopee.com.br/5fr5Sy97PW",
+    capinha: "https://s.shopee.com.br/8fUh2Uxdd4",
+    powerBank: "https://s.shopee.com.br/A004cz90ei",
+    tripe: "https://s.shopee.com.br/8KrqdwFQoE"
+  };
+  var PRODUTO_LINK = {
+    "Frigideira antiaderente para peixe": AFILIADO.frigideira,
+    "Air fryer": AFILIADO.airFryer,
+    "Frigideira antiaderente": AFILIADO.frigideira,
+    "Frigideira antiaderente para tapioca e panqueca": AFILIADO.frigideira,
+    "Forma de pizza antiaderente": AFILIADO.formaBolo,
+    "Forma de pão antiaderente": AFILIADO.formaBolo,
+    "Forma de pudim com tampa": AFILIADO.formaBolo,
+    "Kit confeitaria": AFILIADO.utensilios,
+    "Forma de bolo antiaderente": AFILIADO.formaBolo,
+    "Panela grande para massas": AFILIADO.massas,
+    "Panela de arroz elétrica": AFILIADO.arroz,
+    "Panela de pressão": AFILIADO.pressao,
+    "Cafeteira elétrica": AFILIADO.cafeteira,
+    "Chaleira elétrica": AFILIADO.cafeteira,
+    "Liquidificador": AFILIADO.liquidificador,
+    "Kit de potes herméticos": AFILIADO.potes,
+    "Kit churrasco": AFILIADO.churrasco,
+    "Panela grande para sopas": AFILIADO.massas,
+    "Pipoqueira elétrica": AFILIADO.airFryer,
+    "Sanduicheira elétrica": AFILIADO.airFryer,
+    "Kit de potes para sorvete": AFILIADO.potes,
+    "Taças de sobremesa": AFILIADO.potes,
+    "Triturador de alimentos": AFILIADO.utensilios,
+    "Kit de utensílios de cozinha": AFILIADO.utensilios,
+    "Livro de terror": AFILIADO.terror,
+    "Livro de suspense e mistério": AFILIADO.historias,
+    "Livro de romance": AFILIADO.romance,
+    "Livro infantil de histórias": AFILIADO.infantil,
+    "Livro de aventura": AFILIADO.aventura,
+    "Livro de ficção científica": AFILIADO.historias,
+    "Livro de poesias": AFILIADO.historias,
+    "Livro de biografia": AFILIADO.historias,
+    "Livro de mensagens de fé": AFILIADO.historias,
+    "Livro de histórias": AFILIADO.historias,
+    "Suporte veicular para celular": AFILIADO.suporte,
+    "Carregador portátil (power bank)": AFILIADO.powerBank,
+    "Tripé para celular": AFILIADO.tripe,
+    "Fone de ouvido Bluetooth": AFILIADO.capinha,
+    "Mouse e teclado sem fio": AFILIADO.capinha,
+    "Roteador Wi-Fi": AFILIADO.capinha,
+    "Capinha e película para celular": AFILIADO.capinha,
+    "Acessórios para celular": AFILIADO.capinha,
+    "Achadinhos em oferta na Shopee": AFILIADO.utensilios
+  };
   var PRODUTO_PADRAO = {
     receitas: "Kit de utensílios de cozinha",
     historias: "Livro de histórias",
@@ -2447,15 +2516,17 @@
     if(!p || p.status!=="publicado") return "";
     var produto = produtoSugerido(p);
     var linkPost = linkShopeeOk(p.extra && p.extra.shopee);
+    var linkRegra = linkShopeeOk(PRODUTO_LINK[produto]);
     var linkGeral = linkShopeeOk(state.settings.shopeeAfiliado);
     var destino, texto;
     if(linkPost){ destino = linkPost; texto = "Ver na Shopee"; }
+    else if(linkRegra){ destino = linkRegra; texto = "Ver na Shopee"; }
     else if(linkGeral){ destino = linkGeral; texto = "Ver achadinhos na Shopee"; }
     else {
       destino = "https://shopee.com.br/search?keyword="+encodeURIComponent(produto);
       texto = "Buscar na Shopee";
     }
-    var botao = (linkPost || linkGeral)
+    var botao = (linkPost || linkRegra || linkGeral)
       ? shopeeBtnHTML(destino, texto)
       : '<a class="shopee-btn" href="'+esc(destino)+'" target="_blank" '+
         'rel="sponsored nofollow noopener">'+esc(texto)+'</a>';
@@ -2474,7 +2545,7 @@
       category: $("ed-cat").value, tags: tags
     });
     el.innerHTML = "🛍️ <strong>Sugestão automática para este artigo: "+esc(produto)+
-      "</strong> — procure esse produto no app Shopee Afiliados e cole o link acima para gerar comissão.";
+      "</strong> — já vem com seu link de afiliado gerando comissão. Cole um link acima só se quiser trocar por outro produto específico.";
   }
 
   function renderChrome(){
@@ -2905,8 +2976,8 @@
         ((state.settings.pix||"").trim() ? "ligado — o botão de apoio já aparece na página." : "ainda vazio — preencha abaixo para o botão aparecer.")+'</div>'+
       '<div class="note">🛍️ <strong>Shopee Afiliados:</strong> '+
         (linkShopeeOk(state.settings.shopeeAfiliado)
-          ? "link configurado — os achadinhos já aparecem na barra lateral e em Vendas e Ganhos."
-          : "ainda sem link — gere no app Shopee Afiliados (compartilhar/copiar link) e cole abaixo. Sem link de afiliado, o produto sugerido em cada artigo leva a uma busca na Shopee e não gera comissão.")+'</div>'+
+          ? "produtos dos artigos já com seus links gerando comissão, e link geral configurado na barra lateral e em Vendas e Ganhos."
+          : "produtos dos artigos já com seus links gerando comissão. O link geral abaixo é opcional, para barra lateral e Vendas e Ganhos.")+'</div>'+
       '<div class="note">📣 <strong>AdSense:</strong> '+
         ((state.settings.adsense||"").trim() ? "código preenchido — a área de publicidade aparece na página." : "ainda vazio — a área de publicidade fica escondida até aprovar e preencher.")+'</div>';
   }
