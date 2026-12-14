@@ -317,6 +317,30 @@
   footer nav{margin:10px 0 6px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
   footer nav button{background:none;border:0;color:var(--muted);font-weight:600;padding:6px 9px;border-radius:8px}
   footer nav button:hover{color:var(--accent);background:var(--surface2)}
+
+  /* ---------- IA (visitante + escrever) ---------- */
+  .ia-fab{position:fixed;left:16px;bottom:16px;z-index:56;border:0;border-radius:999px;
+    background:var(--accent);color:var(--accent-ink);font-weight:800;padding:13px 18px;
+    box-shadow:0 6px 18px rgba(0,0,0,.3);font-size:1rem}
+  body.audio-on .ia-fab{bottom:96px}
+  .ia-box{position:fixed;left:16px;bottom:76px;z-index:57;width:min(380px,calc(100vw - 32px));
+    max-height:min(560px,calc(100dvh - 110px));display:flex;flex-direction:column;
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 14px 40px rgba(0,0,0,.35);overflow:hidden}
+  body.audio-on .ia-box{bottom:156px}
+  .ia-head{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .ia-head b{flex:1}
+  .ia-head button{background:none;border:0;font-size:1.1rem;color:var(--muted);padding:4px 8px}
+  .ia-msgs{padding:12px 14px;overflow-y:auto;display:grid;gap:9px;align-content:start}
+  .ia-msg{padding:9px 12px;border-radius:12px;line-height:1.45;white-space:pre-wrap;word-break:break-word;font-size:.95rem}
+  .ia-msg.eu{background:var(--accent-soft);justify-self:end;max-width:88%}
+  .ia-msg.ia{background:var(--surface2);justify-self:start;max-width:92%}
+  .ia-note{padding:0 14px 8px;color:var(--muted);font-size:.78rem}
+  .ia-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+  .ia-form input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);
+    border-radius:10px;background:var(--surface);color:var(--ink);font-size:1rem}
+  .ia-sug{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface2)}
+  .ia-sug pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;margin:8px 0;max-height:300px;overflow:auto}
 </style>
 </head>
 <body>
@@ -549,10 +573,12 @@
           <p class="hint"><span id="ed-words">0 palavras</span> · O resumo na página inicial é criado automaticamente a partir do começo do texto.</p>
         </div>
         <div class="form-actions">
+          <button type="button" class="btn" id="ed-ia">🤖 IA ajudar a escrever</button>
           <button type="button" class="btn primary" id="ed-publish">Publicar</button>
           <button type="button" class="btn" id="ed-save-draft">Salvar rascunho</button>
           <button type="button" class="btn" id="ed-cancel">Cancelar</button>
         </div>
+        <div class="ia-sug" id="ed-ia-sug" hidden><b>🤖 Sugestão da IA</b><pre id="ed-ia-text"></pre><div class="form-actions"><button type="button" class="btn primary" id="ed-ia-use">Usar no texto</button><button type="button" class="btn" id="ed-ia-add">Adicionar no fim</button><button type="button" class="btn" id="ed-ia-close">Descartar</button></div><p class="hint">Nada muda até você tocar em “Usar no texto” ou “Adicionar no fim”. Confira antes de publicar.</p></div>
         <p class="hint muted" style="margin-top:14px" id="ed-hint">Depois de publicar, baixe o <strong>index.html</strong> para guardar a página já atualizada com esta postagem.</p>
       </section>
 
@@ -652,6 +678,20 @@
 </div>
 <button type="button" class="back-top" id="back-top" hidden aria-label="Voltar ao topo">↑</button>
 <div class="toast" id="toast" hidden></div>
+<button type="button" class="ia-fab" id="ia-fab" aria-label="Abrir assistente de IA">🤖 IA</button>
+<div class="ia-box" id="ia-box" hidden role="dialog" aria-label="Assistente de IA do blog">
+  <div class="ia-head"><b>🤖 Assistente do blog</b>
+    <button type="button" id="ia-close" aria-label="Fechar assistente">✕</button></div>
+  <div class="ia-msgs" id="ia-msgs">
+    <div class="ia-msg ia">Olá! Sou a IA do Nossas Novidades. Posso ajudar com receitas, histórias, programas e vendas. Pergunte abaixo. 👇</div>
+  </div>
+  <p class="ia-note">Respostas geradas por IA gratuita — podem ter erros. Não envie dados pessoais.</p>
+  <form class="ia-form" id="ia-form">
+    <input type="text" id="ia-input" maxlength="500" placeholder="Sua pergunta…" autocomplete="off" aria-label="Sua pergunta para a IA" />
+    <button type="submit" class="btn primary" id="ia-send">Enviar</button>
+  </form>
+</div>
+
 
 <script id="blog-data" type="application/json">{"settings":{"name":"Nossas Novidades","tagline":"Receitas, histórias, programas e conquistas — tudo em um só lugar.","author":"Nossas Novidades","about":"Bem-vindo ao Nossas Novidades! Aqui compartilhamos nossas receitas autorais, nossas histórias, as novidades dos nossos programas e os resultados das nossas vendas."},"categories":[{"id":"receitas","name":"Receitas Autorais","desc":"Receitas criadas e testadas por nós, passo a passo."},{"id":"historias","name":"Histórias Autorais","desc":"Contos e histórias originais para ler e reler."},{"id":"programas","name":"Nossos Programas","desc":"Novidades, bastidores e agenda dos nossos programas."},{"id":"vendas","name":"Vendas e Ganhos","desc":"Resultados, aprendizados e conquistas das vendas."}],"posts":[]}</script>
 <script>
@@ -1531,7 +1571,7 @@
     var sairClone=clone.querySelector("#tb-logout");
     if(sairClone) sairClone.setAttribute("hidden","");
     hide("#blog-layout",false); hide("#reading-wrap",true);
-    hide("#confirm-overlay",true); hide("#toast",true);
+    hide("#confirm-overlay",true); hide("#toast",true); hide("#ia-box",true);
     hide("#audio-bar",true); hide("#back-top",true);
     ["#posts-list","#catnav","#label-list","#recent-list","#admin-posts","#stats","#cat-bars","#cat-admin","#reading","#more-posts"]
       .forEach(function(sel){ var el=clone.querySelector(sel); if(el) el.innerHTML=""; });
@@ -1834,6 +1874,77 @@
     if(achado){ openPost(achado.id); return true; }
     return false;
   }
+
+  /* ---------- IA gratuita (Worker nossas-ia) ---------- */
+  var IA_URL = "https://nossas-ia.mmorchee1.workers.dev/api/ia";
+  function iaPedir(modo, texto, contexto){
+    return fetch(IA_URL, {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({modo:modo, pergunta:texto, texto:texto, contexto:contexto||""})})
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){
+        if(!r.ok || !j.resposta) throw new Error(j.erro || "A IA não respondeu agora.");
+        return j.resposta; }); });
+  }
+  var iaOcupado = false;
+  function iaBolha(txt, quem){
+    var d = document.createElement("div");
+    d.className = "ia-msg " + quem; d.textContent = txt;
+    $("ia-msgs").appendChild(d);
+    $("ia-msgs").scrollTop = $("ia-msgs").scrollHeight;
+    return d;
+  }
+  $("ia-fab").addEventListener("click", function(){
+    var box = $("ia-box"); box.hidden = !box.hidden;
+    if(!box.hidden) $("ia-input").focus();
+  });
+  $("ia-close").addEventListener("click", function(){ $("ia-box").hidden = true; });
+  $("ia-form").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var q = $("ia-input").value.trim();
+    if(!q || iaOcupado) return;
+    iaOcupado = true; $("ia-send").disabled = true; $("ia-input").value = "";
+    iaBolha(q, "eu");
+    var espera = iaBolha("Pensando… 🤔", "ia");
+    var titulos = state.posts.filter(function(p){ return p.status==="publicado"; })
+      .slice(0,20).map(function(p){ return "- " + p.title; }).join("\n");
+    iaPedir("visitante", q, titulos ? "Postagens publicadas no blog:\n" + titulos : "")
+      .then(function(resp){ espera.textContent = resp; })
+      .catch(function(e){ espera.textContent = "⚠️ " + (e.message || "A IA gratuita está indisponível agora. Tente de novo mais tarde."); })
+      .then(function(){ iaOcupado = false; $("ia-send").disabled = false;
+        $("ia-msgs").scrollTop = $("ia-msgs").scrollHeight; });
+  });
+  var iaSugestao = "";
+  $("ed-ia").addEventListener("click", function(){
+    var titulo = $("ed-title").value.trim(), corpo = $("ed-body").value.trim();
+    var catSel = $("ed-cat");
+    var cat = catSel.options[catSel.selectedIndex] ? catSel.options[catSel.selectedIndex].text : "";
+    if(!titulo && !corpo){ toast("Escreva um título ou um tema primeiro, aí a IA ajuda. 🤖"); $("ed-title").focus(); return; }
+    var btn = $("ed-ia"); btn.disabled = true; btn.textContent = "🤖 Pensando…";
+    iaPedir("escrever",
+      (titulo ? "Título/tema: " + titulo + "\n" : "") + (corpo ? "Rascunho atual:\n" + corpo : "Crie a postagem a partir do tema."),
+      "Categoria: " + cat)
+      .then(function(resp){
+        iaSugestao = resp;
+        $("ed-ia-text").textContent = resp;
+        $("ed-ia-sug").hidden = false;
+        $("ed-ia-sug").scrollIntoView({behavior:"smooth", block:"nearest"});
+      })
+      .catch(function(e){ toast("⚠️ " + (e.message || "A IA gratuita está indisponível agora. Tente de novo mais tarde.")); })
+      .then(function(){ btn.disabled = false; btn.textContent = "🤖 IA ajudar a escrever"; });
+  });
+  $("ed-ia-use").addEventListener("click", function(){
+    if(!iaSugestao) return;
+    if($("ed-body").value.trim() && !confirm("Substituir o texto atual pela sugestão da IA?")) return;
+    $("ed-body").value = iaSugestao; updateWords();
+    $("ed-ia-sug").hidden = true; toast("Sugestão colocada no texto. Confira e ajuste antes de publicar. ✍️");
+  });
+  $("ed-ia-add").addEventListener("click", function(){
+    if(!iaSugestao) return;
+    var atual = $("ed-body").value.trim();
+    $("ed-body").value = atual ? atual + "\n\n" + iaSugestao : iaSugestao;
+    updateWords(); $("ed-ia-sug").hidden = true;
+    toast("Sugestão adicionada no fim do texto. ✍️");
+  });
+  $("ed-ia-close").addEventListener("click", function(){ $("ed-ia-sug").hidden = true; });
 
   /* ---------- init ---------- */
   fillCatSelects();
