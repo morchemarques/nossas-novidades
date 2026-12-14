@@ -647,6 +647,14 @@
     box-shadow:0 4px 12px rgba(0,0,0,.18)}
   .tema-cor.on i{border-color:var(--ink);outline:3px solid var(--accent-soft)}
   .editor-back{margin-bottom:14px}
+  .blogger-import{display:grid;gap:12px;margin:14px 0 6px}
+  .blogger-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .blogger-row label{display:grid;gap:6px;font-weight:700;font-size:.92rem}
+  .blogger-row input{border:1px solid var(--line);border-radius:10px;padding:11px 12px;
+    background:var(--surface);color:var(--ink);min-height:2.75rem;font-size:1rem;min-width:0;width:100%}
+  .blogger-prog{grid-column:1/-1;margin:0;color:var(--muted);font-size:.92rem;min-height:1.2em}
+  @media (max-width:560px){ .blogger-row{grid-template-columns:minmax(0,1fr)} }
   @media (max-width:860px){
     .admin-shell{grid-template-columns:minmax(0,1fr)}
     .admin-burger{display:block}
@@ -1016,6 +1024,36 @@
           <button type="button" class="btn primary" id="cat-save">Salvar descrições</button>
         </div>
         <hr style="border:0;border-top:1px solid var(--line);margin:26px 0" />
+        <h3>Importar do Blogger</h3>
+        <p class="sub">Traga as postagens dos seus blogs do Blogger para cá, cada blog na sua seção. Postagem que já estiver aqui não entra de novo.</p>
+        <div class="blogger-import">
+          <div class="blogger-row">
+            <label>DICAS- Nossas Receitas → Receitas Autorais
+              <input type="text" id="blogger-receitas" value="dicas-dereceitas.blogspot.com" autocomplete="off" spellcheck="false" />
+            </label>
+            <button type="button" class="btn primary" data-blogger="receitas">⬇ Importar postagens</button>
+            <p class="blogger-prog" id="blogger-prog-receitas" aria-live="polite"></p>
+          </div>
+          <div class="blogger-row">
+            <label>DICAS- Histórias Autorais → Histórias Autorais
+              <input type="text" id="blogger-historias" placeholder="cole o endereço do blog" autocomplete="off" spellcheck="false" />
+            </label>
+            <button type="button" class="btn primary" data-blogger="historias">⬇ Importar postagens</button>
+            <p class="blogger-prog" id="blogger-prog-historias" aria-live="polite"></p>
+          </div>
+          <div class="blogger-row">
+            <label>DICAS- Vendas &amp; Ganhos → Vendas e Ganhos
+              <input type="text" id="blogger-vendas" placeholder="cole o endereço do blog" autocomplete="off" spellcheck="false" />
+            </label>
+            <button type="button" class="btn primary" data-blogger="vendas">⬇ Importar postagens</button>
+            <p class="blogger-prog" id="blogger-prog-vendas" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="note">
+          <strong>Aviso:</strong> só vêm as postagens <strong>publicadas</strong> no Blogger.
+          Os <strong>rascunhos ficam no Blogger</strong> — para trazer os rascunhos depois, é preciso exportar o blog lá nas configurações do Blogger.
+        </div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:26px 0" />
         <h3>Baixar e backup</h3>
         <p class="sub">Baixe a página do blog, faça backup das postagens ou restaure um backup.</p>
         <div class="dl-grid">
@@ -1154,7 +1192,7 @@
       tags: Array.isArray(p.tags) ? p.tags.filter(function(t){return typeof t==="string";}).slice(0,15) : [],
       destaque: !!p.destaque,
       extra: (p.extra && typeof p.extra==="object" && !Array.isArray(p.extra)) ? p.extra : {},
-      origem: typeof p.origem==="string" ? p.origem.slice(0,60) : "",
+      origem: typeof p.origem==="string" ? p.origem.slice(0,300) : "",
       pubEm: typeof p.pubEm==="string" ? p.pubEm : null,
       statusDb: typeof p.statusDb==="string" ? p.statusDb : ""
     };
@@ -3101,6 +3139,173 @@
     toast("Sugestão adicionada no fim do texto. ✍️");
   });
   $("ed-ia-close").addEventListener("click", function(){ $("ed-ia-sug").hidden = true; });
+
+
+  /* ---------- importar do Blogger (feed público, JSONP) ---------- */
+  var bloggerImportando = false;
+  function bloggerHost(v){
+    var h = String(v || "").trim().toLowerCase()
+      .replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/\s+/g, "");
+    return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(h) ? h : "";
+  }
+  function bloggerJsonp(url){
+    return new Promise(function(resolve, reject){
+      var cb = "bloggerCb" + Date.now() + Math.floor(Math.random()*1e6);
+      var script = document.createElement("script");
+      var timer = setTimeout(function(){ limpar(); reject(new Error("o Blogger demorou para responder")); }, 30000);
+      function limpar(){
+        clearTimeout(timer);
+        try{ delete window[cb]; }catch(e){ window[cb] = undefined; }
+        if(script.parentNode) script.parentNode.removeChild(script);
+      }
+      window[cb] = function(dados){ limpar(); resolve(dados); };
+      script.onerror = function(){ limpar(); reject(new Error("não consegui falar com o Blogger (confira o endereço)")); };
+      script.src = url + "&callback=" + cb;
+      document.head.appendChild(script);
+    });
+  }
+  function bloggerBuscarTudo(host, prog){
+    var entradas = [], total = null;
+    function pagina(inicio){
+      var url = "https://" + host + "/feeds/posts/default?alt=json-in-script&max-results=150&start-index=" + inicio;
+      return bloggerJsonp(url).then(function(dados){
+        var feed = (dados && dados.feed) || {};
+        if(total === null)
+          total = parseInt(feed["openSearch$totalResults"] && feed["openSearch$totalResults"].$t, 10) || 0;
+        var lista = Array.isArray(feed.entry) ? feed.entry : [];
+        entradas = entradas.concat(lista);
+        prog("Buscando no Blogger… " + entradas.length + " de " + total + " postagens");
+        if(lista.length && entradas.length < total) return pagina(inicio + lista.length);
+        return entradas;
+      });
+    }
+    return pagina(1);
+  }
+  function bloggerLimparHtml(html){
+    var d = new DOMParser().parseFromString("<!doctype html><body>" + String(html || ""), "text/html");
+    d.querySelectorAll("script,iframe,object,embed,form,link,meta,style,base").forEach(function(el){ el.remove(); });
+    d.querySelectorAll("*").forEach(function(el){
+      Array.prototype.slice.call(el.attributes).forEach(function(a){
+        var nome = a.name.toLowerCase();
+        if(nome.indexOf("on") === 0 || nome === "srcdoc" ||
+           ((nome === "href" || nome === "src" || nome === "xlink:href") &&
+            /^\s*(javascript|data:text\/html|vbscript):/i.test(a.value)))
+          el.removeAttribute(a.name);
+      });
+    });
+    return d.body.innerHTML.trim();
+  }
+  function bloggerImagemMaior(url){
+    return String(url || "").replace(/\/s\d+(-[^\/]*)?\//, "/s800/");
+  }
+  function bloggerMapear(e, tema){
+    var titulo = (e.title && e.title.$t || "").trim();
+    if(!titulo) return null;
+    var link = "";
+    (e.link || []).forEach(function(l){ if(l.rel === "alternate") link = l.href || link; });
+    var conteudo = bloggerLimparHtml(e.content && e.content.$t);
+    var texto = conteudo.replace(/<[^>]+>/g, " ").replace(/&nbsp;/gi, " ")
+      .replace(/\s+/g, " ").trim();
+    var imagem = "";
+    if(e["media$thumbnail"] && e["media$thumbnail"].url)
+      imagem = bloggerImagemMaior(e["media$thumbnail"].url);
+    if(!imagem){
+      var m = /<img[^>]+src="([^"]+)"/i.exec(conteudo);
+      if(m) imagem = bloggerImagemMaior(m[1]);
+    }
+    var slug = "";
+    var ms = /\/([^\/]+)\.html(?:[?#]|$)/.exec(link);
+    if(ms) slug = slugify(decodeURIComponent(ms[1]));
+    if(!slug) slug = slugify(titulo);
+    var publicado = e.published && e.published.$t;
+    return {
+      slug: slug || ("postagem-" + Math.random().toString(36).slice(2, 8)),
+      titulo: titulo.slice(0, 300),
+      resumo: texto.slice(0, 280),
+      conteudo: conteudo,
+      imagem: imagem,
+      tema: tema,
+      tags: (e.category || []).map(function(c){ return c.term; })
+        .filter(function(t){ return typeof t === "string" && t.trim(); }).slice(0, 15),
+      status: "publicado",
+      publicado_em: publicado && isFinite(Date.parse(publicado))
+        ? new Date(publicado).toISOString() : new Date().toISOString(),
+      destaque: false, extra: {}, origem: link || ("blogger:" + tema)
+    };
+  }
+  function importarBlogger(tema, btn){
+    var progEl = $("blogger-prog-" + tema);
+    function prog(t){ if(progEl) progEl.textContent = t; }
+    if(bloggerImportando){ toast("Já tem uma importação andando. Espera ela terminar. ⏳"); return; }
+    if(!sbOk() || !logado()){ toast("Entre como administrador para importar para o banco. 🔐"); return; }
+    var host = bloggerHost($("blogger-" + tema).value);
+    if(!host){ prog("⚠️ Cole o endereço do blog primeiro (ex.: seublog.blogspot.com)."); $("blogger-" + tema).focus(); return; }
+    bloggerImportando = true;
+    if(btn) btn.disabled = true;
+    prog("Buscando no Blogger…");
+    bloggerBuscarTudo(host, prog).then(function(entradas){
+      var slugs = {}, origens = {};
+      state.posts.forEach(function(p){
+        if(p.slug) slugs[p.slug] = true;
+        if(p.origem) origens[p.origem] = true;
+      });
+      var novas = [], jaExistiam = 0;
+      entradas.forEach(function(e){
+        var row = bloggerMapear(e, tema);
+        if(!row) return;
+        if(slugs[row.slug] || origens[row.origem]){ jaExistiam++; return; }
+        slugs[row.slug] = true; origens[row.origem] = true;
+        novas.push(row);
+      });
+      var importadas = 0, erros = 0, feitas = 0;
+      function lote(i){
+        if(i >= novas.length) return Promise.resolve();
+        var parte = novas.slice(i, i + 20);
+        return sbFetch("/rest/v1/posts", {method:"POST",
+            headers:{"Content-Type":"application/json", Prefer:"return=minimal"},
+            body:JSON.stringify(parte)})
+          .then(function(r){
+            if(r.ok){ importadas += parte.length; return null; }
+            /* lote recusado: tenta uma a uma para salvar o que der */
+            return parte.reduce(function(cadeia, row){
+              return cadeia.then(function(){
+                return sbFetch("/rest/v1/posts", {method:"POST",
+                    headers:{"Content-Type":"application/json", Prefer:"return=minimal"},
+                    body:JSON.stringify(row)})
+                  .then(function(rr){ if(rr.ok) importadas++; else erros++; })
+                  .catch(function(){ erros++; });
+              });
+            }, Promise.resolve());
+          })
+          .catch(function(){ erros += parte.length; })
+          .then(function(){
+            feitas += parte.length;
+            prog("Importando… " + feitas + " de " + novas.length + " postagens");
+            return new Promise(function(res){ setTimeout(res, 400); });
+          })
+          .then(function(){ return lote(i + 20); });
+      }
+      prog(novas.length
+        ? "Importando… 0 de " + novas.length + " postagens"
+        : "Nada novo para importar.");
+      return lote(0).then(function(){
+        prog("Pronto! ✅ " + importadas + " importada(s), " + jaExistiam +
+          " já existiam aqui" + (erros ? ", " + erros + " com erro" : "") + ".");
+        toast("Importação do Blogger: " + importadas + " nova(s) postagem(ns). 🎉");
+        return sbCarregar().then(function(){
+          atualizarUiBanco(); renderChrome(); renderAdminPosts();
+        });
+      });
+    }).catch(function(e){
+      prog("⚠️ " + (e.message || "Não consegui importar agora. Tente de novo."));
+    }).then(function(){
+      bloggerImportando = false;
+      if(btn) btn.disabled = false;
+    });
+  }
+  document.querySelectorAll("[data-blogger]").forEach(function(b){
+    b.addEventListener("click", function(){ importarBlogger(b.getAttribute("data-blogger"), b); });
+  });
 
   /* ---------- init ---------- */
   fillCatSelects();
