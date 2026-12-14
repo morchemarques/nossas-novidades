@@ -14,7 +14,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:," />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23263238'/%3E%3Ccircle cx='22' cy='22' r='11' fill='%23f57c00'/%3E%3Ccircle cx='42' cy='22' r='11' fill='%237e22ce'/%3E%3Ccircle cx='22' cy='42' r='11' fill='%230369a1'/%3E%3Ccircle cx='42' cy='42' r='11' fill='%2315803d'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ffffff'/%3E%3C/svg%3E" />
 <title>Nossas Novidades</title>
 <meta name="description" content="Receitas autorais, histórias autorais, nossos programas e vendas e ganhos — tudo em um só lugar." />
 <style>
@@ -282,6 +282,41 @@
     padding:11px 13px;background:var(--surface2)}
   .login-msg{color:var(--danger);font-weight:600;min-height:1.4em;margin:10px 0 0}
   .login-card .form-actions .btn{flex:1;justify-content:center}
+
+  /* ---------- logo, audio, share, extras ---------- */
+  .logo{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+  .logo svg{width:64px;height:64px;flex:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.3))}
+  .logo .logo-name{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.1rem,6vw,3.4rem);
+    font-weight:700;line-height:1.05;text-shadow:0 2px 10px rgba(0,0,0,.25);text-align:left}
+  .logo .logo-sub{display:block;font-family:inherit;font-size:.82rem;font-weight:700;letter-spacing:.14em;
+    text-transform:uppercase;color:#ffe0b2;text-shadow:none;margin-top:5px}
+  @media (max-width:520px){ .logo svg{width:50px;height:50px} .logo .logo-name{text-align:center} }
+  .audio-bar{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-width:760px;margin:0 auto;
+    background:var(--topbar);color:var(--topbar-ink);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.35);
+    padding:12px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .audio-bar .audio-title{flex:1 1 180px;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .audio-bar .audio-state{display:block;font-size:.8rem;font-weight:400;opacity:.85}
+  .audio-bar .btn{background:rgba(255,255,255,.12);border-color:transparent;color:var(--topbar-ink)}
+  .ad-slot{text-align:center;color:var(--muted);font-size:.85rem}
+  .ad-slot .ad-box{border:1.5px dashed var(--line);border-radius:10px;padding:26px 10px;background:var(--surface2)}
+  .pix-key{word-break:break-all;background:var(--surface2);border:1px solid var(--line);
+    border-radius:9px;padding:9px 11px;font-size:.9rem;margin:0 0 10px}
+  .back-top{position:fixed;right:16px;bottom:16px;z-index:55;width:48px;height:48px;border-radius:50%;
+    border:0;background:var(--accent);color:var(--accent-ink);font-size:1.25rem;font-weight:700;
+    box-shadow:0 6px 18px rgba(0,0,0,.3)}
+  body.audio-on .back-top{bottom:96px}
+  .related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+  .related-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:16px;text-align:left;color:var(--ink);width:100%}
+  .related-card:hover{border-color:var(--accent)}
+  .related-card b{display:block;font-family:Georgia,serif;font-size:1.05rem;line-height:1.3;margin:8px 0 5px}
+  .related-card span{color:var(--muted);font-size:.85rem}
+  footer .foot-logo{display:flex;align-items:center;justify-content:center;gap:9px;font-family:Georgia,serif;
+    font-size:1.15rem;font-weight:700;color:var(--ink)}
+  footer .foot-logo svg{width:30px;height:30px}
+  footer nav{margin:10px 0 6px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+  footer nav button{background:none;border:0;color:var(--muted);font-weight:600;padding:6px 9px;border-radius:8px}
+  footer nav button:hover{color:var(--accent);background:var(--surface2)}
 </style>
 </head>
 <body>
@@ -312,7 +347,9 @@
     <circle cx="500" cy="-30" r="60" fill="#fff"/>
   </svg>
   <div class="wrap">
-    <h1 id="blog-title">Nossas Novidades</h1>
+    <div class="logo"><svg viewBox="0 0 64 64" role="img" aria-label="Logo Nossas Novidades"><rect width="64" height="64" rx="14" fill="#263238"/><circle cx="22" cy="22" r="11" fill="#f57c00"/><circle cx="42" cy="22" r="11" fill="#7e22ce"/><circle cx="22" cy="42" r="11" fill="#0369a1"/><circle cx="42" cy="42" r="11" fill="#15803d"/><circle cx="32" cy="32" r="7" fill="#ffffff"/></svg>
+      <h1 id="blog-title" class="logo-name">Nossas Novidades<span class="logo-sub">Receitas · Histórias · Programas · Vendas</span></h1>
+    </div>
     <p id="blog-tagline"></p>
   </div>
 </header>
@@ -348,6 +385,16 @@
       <div class="widget">
         <h3>Categorias</h3>
         <ul class="label-list" id="label-list"></ul>
+      </div>
+      <div class="widget" id="pix-widget" hidden>
+        <h3>💚 Apoie o blog</h3>
+        <p style="margin-bottom:10px">Se você gosta do conteúdo, pode apoiar com qualquer valor pelo Pix:</p>
+        <p class="pix-key" id="pix-key"></p>
+        <button type="button" class="btn primary small" id="pix-copy">Copiar chave Pix</button>
+      </div>
+      <div class="widget ad-slot" id="ad-widget" hidden>
+        <h3>Publicidade</h3>
+        <div class="ad-box" id="ad-box">Espaço reservado para anúncios</div>
       </div>
       <div class="widget">
         <h3>Postagens recentes</h3>
@@ -539,6 +586,15 @@
           <label for="set-about">Sobre o blog</label>
           <textarea class="short" id="set-about"></textarea>
         </div>
+        <div class="field">
+          <label for="set-pix">Chave Pix de apoio (opcional)</label>
+          <input type="text" id="set-pix" placeholder="Sua chave Pix — aparece o botão de apoio na barra lateral" />
+        </div>
+        <div class="field">
+          <label for="set-adsense">Código do AdSense (opcional, ex.: ca-pub-1234567890123456)</label>
+          <input type="text" id="set-adsense" placeholder="Preencha só depois que o AdSense aprovar o site" />
+          <p class="hint">Enquanto estiver vazio, a área “Publicidade” fica escondida dos visitantes.</p>
+        </div>
         <div class="form-actions">
           <button type="button" class="btn primary" id="set-save">Salvar configurações</button>
         </div>
@@ -589,6 +645,12 @@
   </div>
 </div>
 
+<div class="audio-bar" id="audio-bar" hidden role="region" aria-label="Leitor de postagem em áudio">
+  <div class="audio-title"><span id="audio-title"></span><span class="audio-state" id="audio-state"></span></div>
+  <button type="button" class="btn small" id="audio-pause">⏸ Pausar</button>
+  <button type="button" class="btn small" id="audio-stop">⏹ Parar</button>
+</div>
+<button type="button" class="back-top" id="back-top" hidden aria-label="Voltar ao topo">↑</button>
 <div class="toast" id="toast" hidden></div>
 
 <script id="blog-data" type="application/json">{"settings":{"name":"Nossas Novidades","tagline":"Receitas, histórias, programas e conquistas — tudo em um só lugar.","author":"Nossas Novidades","about":"Bem-vindo ao Nossas Novidades! Aqui compartilhamos nossas receitas autorais, nossas histórias, as novidades dos nossos programas e os resultados das nossas vendas."},"categories":[{"id":"receitas","name":"Receitas Autorais","desc":"Receitas criadas e testadas por nós, passo a passo."},{"id":"historias","name":"Histórias Autorais","desc":"Contos e histórias originais para ler e reler."},{"id":"programas","name":"Nossos Programas","desc":"Novidades, bastidores e agenda dos nossos programas."},{"id":"vendas","name":"Vendas e Ganhos","desc":"Resultados, aprendizados e conquistas das vendas."}],"posts":[]}</script>
@@ -643,7 +705,7 @@
     };
   }
   state.posts = state.posts.map(cleanPost).filter(Boolean);
-  ["name","tagline","author","about"].forEach(function(k){
+  ["name","tagline","author","about","pix","adsense"].forEach(function(k){
     if(typeof state.settings[k]!=="string") state.settings[k]="";
   });
   if(!state.settings.name) state.settings.name="Nossas Novidades";
@@ -851,6 +913,8 @@
     if(cfg.blog_tagline) state.settings.tagline = String(cfg.blog_tagline).slice(0,300);
     if(cfg.blog_autor) state.settings.author = String(cfg.blog_autor).slice(0,120);
     if(cfg.blog_sobre) state.settings.about = String(cfg.blog_sobre).slice(0,600);
+    if(cfg.blog_pix) state.settings.pix = String(cfg.blog_pix).slice(0,200);
+    if(cfg.blog_adsense) state.settings.adsense = String(cfg.blog_adsense).slice(0,60);
     try{
       var cats = JSON.parse(cfg.blog_categorias || "null");
       if(Array.isArray(cats)) cats.forEach(function(sv){
@@ -975,6 +1039,121 @@
     var t = String(p.body||"").replace(/^##\s*/gm,"").replace(/^-\s*/gm,"").replace(/\*\*/g,"").replace(/\s+/g," ").trim();
     return t.length>220 ? t.slice(0,220).trim()+"…" : t;
   }
+
+  function plainText(p){
+    return String(p.body||"")
+      .replace(/<[^>]+>/g," ")
+      .replace(/^##\s*/gm,"").replace(/^-\s*/gm,"")
+      .replace(/\*\*([^*]+)\*\*/g,"$1").replace(/\*([^*]+)\*/g,"$1")
+      .replace(/\s+/g," ").trim();
+  }
+  function readingTime(p){
+    var n = plainText(p).split(/\s+/).filter(Boolean).length;
+    var min = Math.max(1, Math.round(n/180));
+    return min===1 ? "1 min de leitura" : min+" min de leitura";
+  }
+  function postUrl(p){
+    var base = location.href.split("#")[0];
+    return base + "#post=" + encodeURIComponent(p.slug || p.id);
+  }
+  function shareButtons(p){
+    var url = postUrl(p);
+    var zap = "https://wa.me/?text=" + encodeURIComponent(p.title + " — " + url);
+    return '<a class="btn small" href="'+esc(zap)+'" target="_blank" rel="noopener">💬 WhatsApp</a>'+
+      '<button type="button" class="btn small" data-copy="'+esc(p.id)+'">🔗 Copiar link</button>';
+  }
+  /* ---------- leitor de postagens em áudio (voz do navegador, grátis) ---------- */
+  var audio = { postId:null, chunks:[], idx:0, paused:false, playing:false };
+  function audioSupported(){ return "speechSynthesis" in window && "SpeechSynthesisUtterance" in window; }
+  function pickVoice(){
+    try{
+      var vs = window.speechSynthesis.getVoices() || [];
+      for(var i=0;i<vs.length;i++) if(/^pt[-_]BR/i.test(vs[i].lang)) return vs[i];
+      for(var j=0;j<vs.length;j++) if(/^pt/i.test(vs[j].lang)) return vs[j];
+    }catch(e){}
+    return null;
+  }
+  function chunkText(text){
+    var parts = String(text).match(/[^.!?…]+[.!?…]+["')\]]*\s*|[^.!?…]+$/g) || [text];
+    var chunks=[], cur="";
+    parts.forEach(function(part){
+      part = part.trim(); if(!part) return;
+      while(part.length > 220){
+        var cut = part.lastIndexOf(" ", 220);
+        if(cut < 80) cut = 220;
+        if(cur){ chunks.push(cur); cur=""; }
+        chunks.push(part.slice(0,cut).trim());
+        part = part.slice(cut).trim();
+      }
+      if((cur+" "+part).trim().length > 220){ if(cur) chunks.push(cur); cur = part; }
+      else cur = (cur+" "+part).trim();
+    });
+    if(cur) chunks.push(cur);
+    return chunks.filter(Boolean);
+  }
+  function audioUI(stateText){
+    var bar=$("audio-bar");
+    bar.hidden = !audio.playing;
+    document.body.classList.toggle("audio-on", audio.playing);
+    $("audio-state").textContent = stateText || "";
+    $("audio-pause").textContent = audio.paused ? "▶ Continuar" : "⏸ Pausar";
+  }
+  function speakNext(){
+    if(!audio.playing || audio.paused) return;
+    if(audio.idx >= audio.chunks.length){ stopAudio(true); return; }
+    var u = new SpeechSynthesisUtterance(audio.chunks[audio.idx]);
+    u.lang = "pt-BR"; u.rate = 1;
+    var v = pickVoice(); if(v) u.voice = v;
+    u.onend = function(){ if(audio.playing && !audio.paused){ audio.idx++; speakNext(); } };
+    u.onerror = function(ev){
+      if(ev && (ev.error==="interrupted" || ev.error==="canceled")) return;
+      if(audio.playing && !audio.paused){ audio.idx++; speakNext(); }
+    };
+    audioUI("Lendo em voz alta… parte "+(audio.idx+1)+" de "+audio.chunks.length);
+    window.speechSynthesis.speak(u);
+  }
+  function listenPost(id){
+    if(!audioSupported()){
+      toast("Este navegador não tem leitura em voz alta. Tente no Chrome.");
+      return;
+    }
+    var p=null; state.posts.forEach(function(x){ if(x.id===id) p=x; });
+    if(!p) return;
+    if(audio.playing && audio.postId===id){ togglePauseAudio(); return; }
+    window.speechSynthesis.cancel();
+    audio = { postId:id, chunks:chunkText(p.title+". "+plainText(p)), idx:0, paused:false, playing:true };
+    $("audio-title").textContent = "🔊 " + p.title;
+    audioUI("Preparando a leitura…");
+    /* alguns navegadores só liberam as vozes depois do primeiro uso */
+    try{ window.speechSynthesis.getVoices(); }catch(e){}
+    setTimeout(speakNext, 60);
+  }
+  function togglePauseAudio(){
+    if(!audio.playing) return;
+    if(audio.paused){
+      audio.paused=false;
+      try{ window.speechSynthesis.resume(); }catch(e){}
+      audioUI("Lendo em voz alta…");
+      /* se o navegador perdeu a fila ao pausar, retoma do pedaço atual */
+      setTimeout(function(){
+        if(audio.playing && !audio.paused && !window.speechSynthesis.speaking && !window.speechSynthesis.pending)
+          speakNext();
+      }, 350);
+    } else {
+      audio.paused=true;
+      try{ window.speechSynthesis.pause(); }catch(e){}
+      audioUI("Pausado");
+    }
+  }
+  function stopAudio(finished){
+    audio.playing=false; audio.paused=false; audio.postId=null; audio.chunks=[]; audio.idx=0;
+    if(audioSupported()){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+    audioUI("");
+    if(finished) toast("Leitura terminada. 🔊");
+  }
+  if(audioSupported() && window.speechSynthesis.onvoiceschanged !== undefined){
+    window.speechSynthesis.onvoiceschanged = function(){ pickVoice(); };
+  }
   var toastTimer=null;
   function toast(msg){
     var t=$("toast"); t.textContent=msg; t.hidden=false;
@@ -984,11 +1163,26 @@
   /* ---------- rendering: blog ---------- */
   function renderChrome(){
     document.title = state.settings.name;
-    $("blog-title").textContent = state.settings.name;
+    $("blog-title").innerHTML = esc(state.settings.name) +
+      '<span class="logo-sub">Receitas · Histórias · Programas · Vendas</span>';
     $("blog-tagline").textContent = state.settings.tagline;
     $("about-text").textContent = state.settings.about;
-    $("blog-footer").textContent = state.settings.name + " · " +
-      state.categories.map(function(c){return c.name;}).join(" · ");
+    var logoMini = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#263238"/><circle cx="22" cy="22" r="11" fill="#f57c00"/><circle cx="42" cy="22" r="11" fill="#7e22ce"/><circle cx="22" cy="42" r="11" fill="#0369a1"/><circle cx="42" cy="42" r="11" fill="#15803d"/><circle cx="32" cy="32" r="7" fill="#ffffff"/></svg>';
+    $("blog-footer").innerHTML =
+      '<div class="foot-logo">'+logoMini+'<span>'+esc(state.settings.name)+'</span></div>'+
+      '<nav>'+state.categories.map(function(c){
+        return '<button type="button" data-cat="'+c.id+'">'+esc(c.name)+'</button>';
+      }).join("")+'<button type="button" data-admin="1">Área do administrador</button></nav>'+
+      '<p style="margin:4px 0 0">'+esc(state.settings.tagline||"")+'</p>'+
+      '<p style="margin:4px 0 0">© '+new Date().getFullYear()+' '+esc(state.settings.name)+
+      ' · Receitas, histórias, programas e vendas — conteúdo autoral.</p>';
+    var pix = (state.settings.pix||"").trim();
+    $("pix-widget").hidden = !pix;
+    if(pix) $("pix-key").textContent = pix;
+    var ads = (state.settings.adsense||"").trim();
+    var adsOk = /^ca-pub-\d{10,}$/.test(ads);
+    $("ad-widget").hidden = !adsOk;
+    if(adsOk) $("ad-box").innerHTML = "Publicidade<br><span class=\"muted\">AdSense conectado ("+esc(ads)+"). Cole aqui o bloco de anúncio.</span>";
     var pubs = published();
     var nav = '<button type="button" data-cat="todas" class="'+(ui.cat==="todas"?"on":"")+'">Início '+
       '<span class="count">'+pubs.length+'</span></button>';
@@ -1058,9 +1252,11 @@
         (p.cover ? '<img class="cover" src="'+esc(p.cover)+'" alt="Foto de capa: '+esc(p.title)+'" />' : '')+
         '<button type="button" class="chip '+c.id+'" data-cat="'+c.id+'">'+esc(c.name)+'</button>'+
         '<h3><button type="button" data-open="'+esc(p.id)+'">'+esc(p.title)+'</button></h3>'+
-        '<p class="meta">Postado por '+esc(state.settings.author)+' · '+esc(day)+'</p>'+
+        '<p class="meta">Postado por '+esc(state.settings.author)+' · '+esc(day)+' · ⏱ '+readingTime(p)+'</p>'+
         '<p class="excerpt">'+esc(excerpt(p))+'</p>'+
         '<div class="post-foot"><button type="button" class="btn primary small" data-open="'+esc(p.id)+'">Ler mais →</button>'+
+        '<button type="button" class="btn small" data-listen="'+esc(p.id)+'">🔊 Ouvir</button>'+
+        shareButtons(p)+
         '<button type="button" class="btn small" data-edit="'+esc(p.id)+'">Editar</button></div>'+
         '</article>';
     });
@@ -1096,17 +1292,26 @@
       '<button type="button" class="chip '+c.id+'" data-cat="'+c.id+'">'+esc(c.name)+'</button>'+
       (p.status==="rascunho" ? ' <span class="status draft">Rascunho</span>' : '')+
       '<h2>'+esc(p.title)+'</h2>'+
-      '<p class="meta">Postado por '+esc(state.settings.author)+' · '+esc(fmtDate(p.date))+'</p>'+
+      '<p class="meta">Postado por '+esc(state.settings.author)+' · '+esc(fmtDate(p.date))+' · ⏱ '+readingTime(p)+'</p>'+
+      '<div class="post-foot" style="border-top:0;padding-top:0;margin:0 0 6px">'+
+      '<button type="button" class="btn primary small" data-listen="'+esc(p.id)+'">🔊 Ouvir postagem</button>'+
+      shareButtons(p)+'</div>'+
       (p.cover ? '<img class="cover" src="'+esc(p.cover)+'" alt="Foto de capa: '+esc(p.title)+'" />' : '')+
       '<div class="body-text">'+bodyHTML(p.body)+'</div>'+
-      '<div class="post-foot"><button type="button" class="btn small" data-edit="'+esc(p.id)+'">Editar esta postagem</button></div>';
-    var others = published().filter(function(x){return x.id!==id;}).slice(0,3);
+      '<div class="post-foot"><button type="button" class="btn small" data-listen="'+esc(p.id)+'">🔊 Ouvir postagem</button>'+
+      shareButtons(p)+
+      '<button type="button" class="btn small" data-edit="'+esc(p.id)+'">Editar esta postagem</button></div>';
+    var pubsAll = published().filter(function(x){return x.id!==id;});
+    var others = pubsAll.filter(function(x){return x.category===p.category;})
+      .concat(pubsAll.filter(function(x){return x.category!==p.category;})).slice(0,3);
     $("more-posts").innerHTML = others.length ?
-      '<div class="section-head"><h2 style="font-size:1.25rem">Outras postagens</h2></div>'+
-      '<div class="widget"><ul class="recent-list">'+others.map(function(x){
-        return '<li><button type="button" data-open="'+esc(x.id)+'">'+esc(x.title)+
-          '<span class="when">'+esc(catById(x.category).name)+' · '+fmtShort(x.date)+'</span></button></li>';
-      }).join("")+'</ul></div>' : "";
+      '<div class="section-head"><h2 style="font-size:1.25rem">Você também pode gostar</h2></div>'+
+      '<div class="related-grid">'+others.map(function(x){
+        var cx=catById(x.category);
+        return '<button type="button" class="related-card" data-open="'+esc(x.id)+'">'+
+          '<span class="chip '+cx.id+'">'+esc(cx.name)+'</span><b>'+esc(x.title)+'</b>'+
+          '<span>'+fmtShort(x.date)+' · ⏱ '+readingTime(x)+'</span></button>';
+      }).join("")+'</div>' : "";
     showBlog(true);
     window.scrollTo(0,0);
   }
@@ -1299,6 +1504,8 @@
     $("set-tagline").value=state.settings.tagline;
     $("set-author").value=state.settings.author;
     $("set-about").value=state.settings.about;
+    $("set-pix").value=state.settings.pix||"";
+    $("set-adsense").value=state.settings.adsense||"";
   }
 
   /* ---------- downloads ---------- */
@@ -1325,6 +1532,7 @@
     if(sairClone) sairClone.setAttribute("hidden","");
     hide("#blog-layout",false); hide("#reading-wrap",true);
     hide("#confirm-overlay",true); hide("#toast",true);
+    hide("#audio-bar",true); hide("#back-top",true);
     ["#posts-list","#catnav","#label-list","#recent-list","#admin-posts","#stats","#cat-bars","#cat-admin","#reading","#more-posts"]
       .forEach(function(sel){ var el=clone.querySelector(sel); if(el) el.innerHTML=""; });
     clone.querySelectorAll("input,textarea").forEach(function(el){
@@ -1359,7 +1567,7 @@
           else { state.posts.unshift(p); byId[p.id]=p; importados.push(p); added++; }
         });
         if(data.settings && typeof data.settings==="object"){
-          ["name","tagline","author","about"].forEach(function(k){
+          ["name","tagline","author","about","pix","adsense"].forEach(function(k){
             if(typeof data.settings[k]==="string" && data.settings[k].trim())
               state.settings[k]=data.settings[k].slice(0,600);
           });
@@ -1401,9 +1609,20 @@
   /* ---------- events ---------- */
   function goCat(cat){ ui.cat=cat; ui.query=""; $("search-input").value=""; showBlog(false); window.scrollTo(0,0); }
   document.addEventListener("click",function(ev){
-    var t=ev.target.closest("[data-cat],[data-open],[data-edit],[data-del],[data-toggle],[data-new],[data-admin],[data-clear-search]");
+    var t=ev.target.closest("[data-cat],[data-open],[data-edit],[data-del],[data-toggle],[data-new],[data-admin],[data-clear-search],[data-listen],[data-copy]");
     if(!t) return;
-    if(t.hasAttribute("data-cat")) goCat(t.getAttribute("data-cat"));
+    if(t.hasAttribute("data-listen")) listenPost(t.getAttribute("data-listen"));
+    else if(t.hasAttribute("data-copy")){
+      var cp=null; state.posts.forEach(function(x){ if(x.id===t.getAttribute("data-copy")) cp=x; });
+      if(cp){
+        var link=postUrl(cp);
+        if(navigator.clipboard && navigator.clipboard.writeText)
+          navigator.clipboard.writeText(link).then(function(){ toast("Link copiado! 🔗"); },
+            function(){ toast(link); });
+        else toast(link);
+      }
+    }
+    else if(t.hasAttribute("data-cat")) goCat(t.getAttribute("data-cat"));
     else if(t.hasAttribute("data-open")) openPost(t.getAttribute("data-open"));
     else if(t.hasAttribute("data-edit")) openEditor(t.getAttribute("data-edit"));
     else if(t.hasAttribute("data-new")) openEditor(null);
@@ -1565,10 +1784,13 @@
     state.settings.tagline=$("set-tagline").value.trim();
     state.settings.author=$("set-author").value.trim()||name;
     state.settings.about=$("set-about").value.trim();
+    state.settings.pix=$("set-pix").value.trim();
+    state.settings.adsense=$("set-adsense").value.trim();
     renderChrome();
     if(sbOk() && logado()){
       sbSalvarConfig({blog_nome:state.settings.name, blog_tagline:state.settings.tagline,
-        blog_autor:state.settings.author, blog_sobre:state.settings.about})
+        blog_autor:state.settings.author, blog_sobre:state.settings.about,
+        blog_pix:state.settings.pix, blog_adsense:state.settings.adsense})
       .then(function(ok){
         toast(ok ? "Configurações salvas no banco!" : "Configurações salvas aqui, mas o banco não confirmou.");
       });
@@ -1591,17 +1813,39 @@
   });
   $("tb-logout").addEventListener("click",fazerLogout);
 
+  $("audio-pause").addEventListener("click",togglePauseAudio);
+  $("audio-stop").addEventListener("click",function(){ stopAudio(false); });
+  $("pix-copy").addEventListener("click",function(){
+    var pix=(state.settings.pix||"").trim(); if(!pix) return;
+    if(navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(pix).then(function(){ toast("Chave Pix copiada! 💚"); },
+        function(){ toast(pix); });
+    else toast(pix);
+  });
+  $("back-top").addEventListener("click",function(){ window.scrollTo({top:0,behavior:"smooth"}); });
+  window.addEventListener("scroll",function(){
+    $("back-top").hidden = window.scrollY < 600;
+  },{passive:true});
+  function abrirDoLink(){
+    var m = /^#post=(.+)$/.exec(location.hash||"");
+    if(!m) return false;
+    var alvo = decodeURIComponent(m[1]), achado=null;
+    state.posts.forEach(function(x){ if(x.id===alvo || x.slug===alvo) achado=x; });
+    if(achado){ openPost(achado.id); return true; }
+    return false;
+  }
+
   /* ---------- init ---------- */
   fillCatSelects();
   renderChrome();
   renderPosts();
   atualizarUiBanco();
-  if(location.hash==="#admin") showAdmin("overview");
+  if(location.hash==="#admin") showAdmin("overview"); else abrirDoLink();
   if(sbOk()){
     sbCarregar().then(function(ok){
       atualizarUiBanco();
       renderChrome();
-      if(!$("view-blog").hidden && $("reading-wrap").hidden) renderPosts();
+      if(!$("view-blog").hidden && $("reading-wrap").hidden && !abrirDoLink()) renderPosts();
       if(!$("view-admin").hidden){
         var onBtn=document.querySelector(".admin-menu button.on");
         showAdmin(onBtn ? onBtn.getAttribute("data-sec") : "overview");
