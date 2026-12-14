@@ -201,6 +201,23 @@
   .bar-fill.receitas{background:var(--c-receitas)} .bar-fill.historias{background:var(--c-historias)}
   .bar-fill.programas{background:var(--c-programas)} .bar-fill.vendas{background:var(--c-vendas)}
   .quick{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .btn-video{background:linear-gradient(135deg,#b91c1c,#7f1d1d);border-color:#7f1d1d;color:#fff;font-weight:800}
+  .btn-video:hover{background:linear-gradient(135deg,#dc2626,#991b1b)}
+  .video-artigo-box{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0;
+    padding:16px;border-radius:14px;color:#fff;
+    background:linear-gradient(135deg,#7f1d1d,#b91c1c 55%,#ea580c);box-shadow:var(--shadow)}
+  .video-artigo-box .va-icone{font-size:2rem;line-height:1}
+  .video-artigo-box .va-texto{flex:1 1 220px;min-width:0}
+  .video-artigo-box b{display:block;font-size:1.05rem}
+  .video-artigo-box span{opacity:.92;font-size:.92rem}
+  .video-artigo-box .btn{background:#fff;border-color:#fff;color:#7f1d1d;font-weight:800}
+  .acessos-lista{display:grid;gap:8px;margin:10px 0 18px}
+  .acesso-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;
+    padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
+  .acesso-row b{overflow-wrap:anywhere}
+  .acesso-row small{display:block;color:var(--muted);margin-top:2px}
+  .acesso-num{font-family:Georgia,serif;font-size:1.35rem;font-weight:800;text-align:right}
+  .acesso-num small{display:block;font-family:inherit;font-size:.72rem;color:var(--muted)}
 
   .tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:16px}
   .tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:9px 14px;font-weight:700;color:var(--muted)}
@@ -989,9 +1006,14 @@
         <h3>Estatísticas</h3>
         <p class="sub">Os números reais do seu blog <strong>Nossas Novidades</strong>.</p>
         <div class="stats" id="stats"></div>
+        <h3 style="font-size:1.05rem">👀 Acessos às páginas</h3>
+        <p class="sub" id="acessos-status">Carregando os acessos…</p>
+        <div class="stats" id="acessos-stats"></div>
+        <h3 style="font-size:1.05rem">Páginas e postagens mais acessadas</h3>
+        <div class="acessos-lista" id="acessos-lista"></div>
+        <div class="note" id="acessos-note">Contamos a abertura da página inicial, de cada seção, de cada postagem e do vídeo do artigo. Visitas de quem está conectado como administrador não entram, para não inflar os números. Nenhum dado pessoal do visitante é guardado.</div>
         <h3 style="font-size:1.05rem">Postagens por seção</h3>
         <div id="cat-bars"></div>
-        <div class="note">Visitas e comentários ainda não são contados nesta página, por isso não aparecem aqui — nada de número inventado. Quando ligarmos um contador, eles entram nesta tela.</div>
         <div class="quick">
           <button type="button" class="btn primary" id="ov-new">✎ Nova postagem</button>
           <button type="button" class="btn" id="ov-posts">Gerenciar postagens</button>
@@ -1451,6 +1473,132 @@
        body:JSON.stringify(corpo)})
       .then(function(r){ return r.ok; }).catch(function(){ return false; });
   }
+
+  /* ---------- contador de acessos (grátis, no mesmo Supabase) ----------
+     Tabela public.acessos (SQL em sql-acessos.sql). Visitante só consegue
+     INSERIR um acesso; só o administrador conectado consegue LER.
+     Se a tabela ainda não existir, nada quebra: guardamos uma contagem
+     local neste aparelho e tentamos gravar no banco mesmo assim. */
+  var ACESSO_LOCAL_KEY = "ns_acessos_local_v1";
+  function acessosLocalLer(){
+    try{
+      var j = JSON.parse(localStorage.getItem(ACESSO_LOCAL_KEY) || "null");
+      if(j && typeof j === "object") return j;
+    }catch(e){}
+    return {total:0, eventos:[], paginas:{}};
+  }
+  function acessosLocalGravar(d){
+    try{ localStorage.setItem(ACESSO_LOCAL_KEY, JSON.stringify(d)); }catch(e){}
+  }
+  function registrarAcesso(pagina, titulo, tipo){
+    try{
+      if(logado()) return; /* admin navegando não infla a estatística */
+      pagina = String(pagina || "inicio").slice(0,180);
+      titulo = String(titulo || pagina).slice(0,220);
+      tipo = String(tipo || "pagina").slice(0,30);
+      /* evita contar duas vezes a mesma abertura (recarregamento interno) */
+      var chave = "ns_acesso_" + pagina, agora = Date.now();
+      try{
+        var ultimo = Number(sessionStorage.getItem(chave) || 0);
+        if(agora - ultimo < 45000) return;
+        sessionStorage.setItem(chave, String(agora));
+      }catch(e){}
+      var d = acessosLocalLer();
+      d.total = (Number(d.total) || 0) + 1;
+      d.eventos = Array.isArray(d.eventos) ? d.eventos : [];
+      d.eventos.push(agora);
+      if(d.eventos.length > 1000) d.eventos = d.eventos.slice(-1000);
+      d.paginas = (d.paginas && typeof d.paginas === "object") ? d.paginas : {};
+      var pg = d.paginas[pagina] || {titulo:titulo, tipo:tipo, n:0, ultimo:0};
+      pg.titulo = titulo; pg.tipo = tipo; pg.n = (Number(pg.n) || 0) + 1; pg.ultimo = agora;
+      d.paginas[pagina] = pg;
+      acessosLocalGravar(d);
+      if(sbOk()){
+        sbFetch("/rest/v1/acessos", {method:"POST",
+          headers:{"Content-Type":"application/json", Prefer:"return=minimal"},
+          body:JSON.stringify({pagina:pagina, titulo:titulo, tipo:tipo})})
+          .catch(function(){});
+      }
+    }catch(e){}
+  }
+  function fmtAcessoData(ts){
+    if(!ts) return "";
+    var d = new Date(ts);
+    return d.toLocaleDateString("pt-BR") + " " +
+      d.toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"});
+  }
+  function renderAcessos(rows, fonte, aviso){
+    var status = $("acessos-status"), box = $("acessos-stats"), lista = $("acessos-lista");
+    if(!status || !box || !lista) return;
+    var agora = new Date();
+    var inicioHoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate()).getTime();
+    var inicioSemana = inicioHoje - 6 * 86400000; /* hoje + 6 dias anteriores */
+    var hoje = 0, semana = 0, porPagina = {};
+    (rows || []).forEach(function(r){
+      var ts = Number(r.ts) || 0;
+      if(ts >= inicioHoje) hoje++;
+      if(ts >= inicioSemana) semana++;
+      var k = r.pagina || "inicio";
+      var pg = porPagina[k] || {titulo:r.titulo || k, tipo:r.tipo || "pagina", n:0, ultimo:0};
+      pg.n++; if(ts > pg.ultimo){ pg.ultimo = ts; pg.titulo = r.titulo || pg.titulo; }
+      porPagina[k] = pg;
+    });
+    var total = (rows || []).length;
+    box.innerHTML =
+      '<div class="stat"><b>'+total+'</b><span>Acessos no total</span></div>' +
+      '<div class="stat"><b>'+hoje+'</b><span>Hoje</span></div>' +
+      '<div class="stat"><b>'+semana+'</b><span>Últimos 7 dias</span></div>' +
+      '<div class="stat"><b>'+Object.keys(porPagina).length+'</b><span>Páginas acessadas</span></div>';
+    var ordenadas = Object.keys(porPagina).map(function(k){
+      var pg = porPagina[k]; pg.pagina = k; return pg;
+    }).sort(function(a,b){ return b.n - a.n || b.ultimo - a.ultimo; }).slice(0, 30);
+    var nomesTipo = {inicio:"Página inicial", secao:"Seção", postagem:"Postagem", video:"Vídeo do artigo", pagina:"Página"};
+    lista.innerHTML = ordenadas.length ? ordenadas.map(function(pg){
+      return '<div class="acesso-row"><div><b>'+esc(pg.titulo)+'</b>' +
+        '<small>'+esc(nomesTipo[pg.tipo] || pg.tipo)+' · '+esc(pg.pagina)+
+        (pg.ultimo ? ' · último acesso em '+esc(fmtAcessoData(pg.ultimo)) : '')+'</small></div>' +
+        '<div class="acesso-num">'+pg.n+'<small>'+(pg.n===1?"acesso":"acessos")+'</small></div></div>';
+    }).join("") : '<div class="none">Ainda nenhum acesso contado. Assim que alguém abrir a página, aparece aqui.</div>';
+    status.textContent = aviso || (fonte === "banco"
+      ? "Acessos reais gravados no banco de dados da página."
+      : "Mostrando só a contagem guardada neste aparelho.");
+  }
+  function carregarAcessos(){
+    var status = $("acessos-status");
+    if(status) status.textContent = "Carregando os acessos…";
+    function doLocal(aviso){
+      var d = acessosLocalLer(), rows = [];
+      /* reconstrói eventos locais; páginas sem evento datado entram pelo total guardado */
+      var porPag = d.paginas || {};
+      Object.keys(porPag).forEach(function(k){
+        var pg = porPag[k] || {};
+        for(var i=0;i<(Number(pg.n)||0);i++)
+          rows.push({pagina:k, titulo:pg.titulo||k, tipo:pg.tipo||"pagina",
+                     ts: i===0 ? (Number(pg.ultimo)||0) : 0});
+      });
+      renderAcessos(rows, "local", aviso);
+    }
+    if(!sbOk() || !logado()){
+      doLocal("Entre como administrador para ver os acessos de todos os visitantes. Por enquanto, esta é só a contagem deste aparelho.");
+      return;
+    }
+    sbFetch("/rest/v1/acessos?select=pagina,titulo,tipo,criado&order=criado.desc&limit=10000")
+      .then(function(r){
+        if(!r.ok) return erroHttp(r).then(function(m){ throw new Error(m); });
+        return r.json();
+      })
+      .then(function(rows){
+        renderAcessos((rows||[]).map(function(r){
+          return {pagina:r.pagina, titulo:r.titulo, tipo:r.tipo,
+                  ts:r.criado ? Date.parse(r.criado) : 0};
+        }), "banco");
+      })
+      .catch(function(e){
+        doLocal("A tabela de acessos ainda não está ativa no banco (" +
+          String(e && e.message || e).slice(0,120) +
+          "). Rode o SQL de acessos uma vez no Supabase; enquanto isso, mostro só a contagem deste aparelho e a página continua funcionando normalmente.");
+      });
+  }
   function aplicarConfigDb(rows){
     var cfg = {};
     (rows || []).forEach(function(x){ cfg[x.chave] = x.valor; });
@@ -1806,7 +1954,7 @@
                    programas:["#0369a1","#082f49"], vendas:["#15803d","#052e16"] };
   function ehAdminVideo(){ return !sbOk() || logado(); }
   function videoButtons(p){
-    var h = '<button type="button" class="btn small" data-video="'+esc(p.id)+'">🎬 Assistir em vídeo</button>';
+    var h = '<button type="button" class="btn small btn-video" data-video="'+esc(p.id)+'" title="Vídeo narrado criado com o conteúdo deste artigo">🎬 Vídeo do artigo</button>';
     if(ehAdminVideo())
       h += '<button type="button" class="btn small" data-video-dl="'+esc(p.id)+'">⬇ Baixar vídeo</button>';
     return h;
@@ -2020,6 +2168,7 @@
   function openVideo(id){
     var p = null; state.posts.forEach(function(x){ if(x.id === id) p = x; });
     if(!p) return;
+    registrarAcesso("video:"+(p.slug||p.id), "Vídeo: "+p.title, "video");
     stopAudio(false);
     vid = { post:p, cenas:videoScenes(p), idx:0, playing:true, paused:false, timer:null, gen:vid.gen + 1 };
     $("video-overlay").hidden = false;
@@ -2717,6 +2866,7 @@
     state.posts.forEach(function(x){ if(x.id===id) p=x; });
     if(!p) return;
     ui.readingId=id;
+    registrarAcesso("postagem:"+(p.slug||p.id), p.title, "postagem");
     var c=catById(p.category);
     $("reading").innerHTML =
       '<button type="button" class="chip '+c.id+'" data-cat="'+c.id+'">'+esc(c.name)+'</button>'+
@@ -2726,7 +2876,11 @@
       '<div class="post-foot" style="border-top:0;padding-top:0;margin:0 0 6px">'+
       '<button type="button" class="btn primary small" data-listen="'+esc(p.id)+'">🔊 Ouvir postagem</button>'+
       videoButtons(p)+shareButtons(p)+'</div>'+
-      (p.cover ? '<img class="cover" src="'+esc(p.cover)+'" alt="Foto de capa: '+esc(p.title)+'" />' : '')+
+      '<div class="video-artigo-box"><div class="va-icone" aria-hidden="true">🎬</div>' +
+      '<div class="va-texto"><b>Vídeo criado com este artigo</b>' +
+      '<span>Assista às cenas com narração, música baixinha e o texto da postagem.</span></div>' +
+      '<button type="button" class="btn" data-video="'+esc(p.id)+'">▶ Assistir agora</button></div>' +
+      (p.cover ? '<img class="cover" src="'+esc(p.cover)+'" alt="Foto de capa: '+esc(p.title)+'" />' : '') +
       '<div class="body-text">'+bodyHTML(p.body)+'</div>'+
       produtoBoxHTML(p)+
       '<div class="post-foot"><button type="button" class="btn small" data-listen="'+esc(p.id)+'">🔊 Ouvir postagem</button>'+
@@ -2807,6 +2961,7 @@
         '<span class="bar-track"><span class="bar-fill '+c.id+'" style="display:block;width:'+Math.round(n/max*100)+'%"></span></span>'+
         '<strong>'+n+'</strong></div>';
     }).join("");
+    carregarAcessos();
   }
 
   /* ---------- admin: posts ---------- */
@@ -3015,7 +3170,7 @@
     hide("#blog-layout",false); hide("#reading-wrap",true);
     hide("#confirm-overlay",true); hide("#toast",true); hide("#ia-box",true);
     hide("#audio-bar",true); hide("#back-top",true); hide("#video-overlay",true);
-    ["#posts-list","#section-cards","#catnav","#label-list","#recent-list","#admin-posts","#stats","#cat-bars","#cat-admin","#reading","#more-posts"]
+    ["#posts-list","#section-cards","#catnav","#label-list","#recent-list","#admin-posts","#stats","#acessos-stats","#acessos-lista","#cat-bars","#cat-admin","#reading","#more-posts"]
       .forEach(function(sel){ var el=clone.querySelector(sel); if(el) el.innerHTML=""; });
     clone.querySelectorAll("input,textarea").forEach(function(el){
       if(el.type!=="checkbox") el.removeAttribute("value");
@@ -3089,7 +3244,10 @@
   });
 
   /* ---------- events ---------- */
-  function goCat(cat){ ui.cat=cat; ui.query=""; $("search-input").value=""; showBlog(false);
+  function goCat(cat){ ui.cat=cat; ui.query=""; $("search-input").value="";
+    if(cat==="todas") registrarAcesso("inicio", "Página inicial", "inicio");
+    else registrarAcesso("secao:"+cat, catById(cat).name, "secao");
+    showBlog(false);
     var alvo=$("posts-anchor"); if(alvo) alvo.scrollIntoView({behavior:"smooth",block:"start"});
     else window.scrollTo(0,0); }
   document.addEventListener("click",function(ev){
@@ -3611,7 +3769,8 @@
   renderChrome();
   renderPosts();
   atualizarUiBanco();
-  if(location.hash==="#admin") showAdmin("posts"); else abrirDoLink();
+  if(location.hash==="#admin") showAdmin("posts");
+  else if(!abrirDoLink()) registrarAcesso("inicio", "Página inicial", "inicio");
   if(sbOk()){
     sbCarregar().then(function(ok){
       atualizarUiBanco();
