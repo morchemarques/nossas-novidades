@@ -743,53 +743,66 @@
   .album-card .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
   .install-steps{margin:10px 0 0;padding-left:22px}
   .install-steps li{margin:6px 0}
-  /* ===== Gatinho mascote no canto do título ===== */
-  .hero .logo{display:flex;align-items:center;gap:6px}
+  /* ===== Gatinho na casinha, antes do título ===== */
+  .hero .logo{display:flex;align-items:center;gap:10px}
   .hero .logo .logo-name{min-width:0}
-  .nn-gato{position:relative;flex:none;width:82px;height:82px;margin-left:-8px;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:3}
-  .nn-gato:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:50%}
-  .nn-gato svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 4px 8px rgba(29,70,48,.25))}
-  .nn-gato .g-cabeca{transform-origin:50px 58px;animation:nnGatoRespira 3.6s ease-in-out infinite}
-  @keyframes nnGatoRespira{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
-  .nn-gato .g-orelha{transform-origin:50px 34px;transition:transform .18s ease}
-  .nn-gato.g-orelha-mexe .g-orelha-e{transform:rotate(-9deg)}
-  .nn-gato.g-orelha-mexe .g-orelha-d{transform:rotate(9deg)}
-  .nn-gato .g-palpebra{transform:scaleY(0);transform-origin:50px 52px;transition:transform .16s ease}
-  .nn-gato.g-pisca .g-palpebra{transform:scaleY(1)}
+  .nn-gato{position:relative;flex:none;width:118px;margin:0;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:3;display:flex;flex-direction:column;align-items:center}
+  .nn-gato:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:16px}
+  .nn-gato svg{width:118px;height:104px;display:block;overflow:visible;filter:drop-shadow(0 4px 8px rgba(29,70,48,.25))}
+  .nn-gato-balao{display:block;min-height:2.1em;max-width:118px;margin-top:1px;background:var(--surface);color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:3px 8px;font-size:.72rem;font-style:italic;line-height:1.25;box-shadow:var(--shadow);opacity:0;transform:translateY(-2px);transition:opacity .35s ease,transform .35s ease;pointer-events:none;text-align:center}
+  .nn-gato-balao.mostra{opacity:.97;transform:none}
+  .nn-gato .g-inteiro{transform-origin:62px 102px;transition:transform .7s ease,opacity .7s ease}
+  .nn-gato .g-corpo{transform-origin:62px 94px;animation:nnGatoRespira 3.6s ease-in-out infinite}
+  @keyframes nnGatoRespira{0%,100%{transform:scale(1,1)}50%{transform:scale(1.02,.97)}}
+  .nn-gato .g-rabo{transform-origin:80px 98px;animation:nnRabo 2.4s ease-in-out infinite}
+  @keyframes nnRabo{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(13deg)}}
+  .nn-gato.g-sai .g-inteiro{transform:translateX(17px)}
+  .nn-gato.g-entra .g-inteiro{transform:translateY(7px) scale(.7);opacity:.3}
+  .nn-gato.g-espreguica .g-inteiro{transform:scale(1.16,.86) rotate(-3deg)}
+  .nn-gato.g-espreguica .g-pata-frente{transform:translateX(-9px)}
+  .nn-gato .g-pata-frente{transition:transform .45s ease}
+  .nn-gato.g-rola .g-inteiro{animation:nnRola 1.7s ease-in-out}
+  @keyframes nnRola{0%{transform:rotate(0)}35%{transform:rotate(-24deg) translateX(-6px)}70%{transform:rotate(16deg) translateX(7px)}100%{transform:rotate(0)}}
+  .nn-gato.g-caca .g-inteiro{animation:nnBote 1.15s ease-in-out 2}
+  @keyframes nnBote{0%,100%{transform:translate(0,0)}45%{transform:translate(11px,-13px) rotate(7deg)}}
+  .nn-gato .g-orelha{transition:transform .18s ease}
+  .nn-gato .g-orelha-e{transform-origin:50px 58px}.nn-gato .g-orelha-d{transform-origin:74px 58px}
+  .nn-gato.g-orelha-mexe .g-orelha-e{transform:rotate(-10deg)}
+  .nn-gato.g-orelha-mexe .g-orelha-d{transform:rotate(10deg)}
+  .nn-gato .g-palpebra{transform:scaleY(0);transform-origin:62px 68px;transition:transform .16s ease}
+  .nn-gato.g-pisca .g-palpebra,.nn-gato.g-dorme .g-palpebra{transform:scaleY(1)}
   .nn-gato.g-pisca-devagar .g-palpebra{transform:scaleY(1);transition:transform .55s ease}
   .nn-gato .g-pupila{transition:transform .12s ease-out}
   .nn-gato .g-pupila ellipse{transition:rx .45s ease}
-  .nn-gato.g-dilata .g-pupila ellipse{rx:6.4}
-  .nn-gato .g-boca{transition:all .2s ease}
-  .nn-gato .g-boca-aberta{opacity:0;transform-origin:50px 72px;transform:scale(.4);transition:all .25s ease}
+  .nn-gato.g-dilata .g-pupila ellipse{rx:4.6}
+  .nn-gato .g-boca-aberta{opacity:0;transform-origin:62px 79px;transform:scale(.4);transition:all .25s ease}
   .nn-gato.g-mia .g-boca-aberta,.nn-gato.g-boceja .g-boca-aberta{opacity:1;transform:scale(1)}
   .nn-gato.g-boceja .g-boca-aberta{transform:scale(1.7)}
-  .nn-gato .g-lingua{opacity:0;transform-origin:50px 76px;transform:scaleY(.3);transition:all .2s ease}
+  .nn-gato .g-lingua{opacity:0;transform-origin:62px 80px;transform:scaleY(.3);transition:all .2s ease}
   .nn-gato.g-lambe .g-lingua{opacity:1;transform:scaleY(1)}
-  .nn-gato .g-patinha{transform-origin:72px 88px;transform:translateY(14px);transition:transform .35s ease}
-  .nn-gato.g-lambe .g-patinha{transform:translateY(0) rotate(-8deg)}
-  .nn-gato .g-borboleta{opacity:0;transform-origin:84px 18px}
+  .nn-gato .g-patinha{transform-origin:82px 96px;transition:transform .35s ease}
+  .nn-gato.g-lambe .g-patinha{transform:translate(-11px,-17px) rotate(-14deg)}
+  .nn-gato .g-borboleta{opacity:0;transform-origin:104px 30px}
   .nn-gato.g-caca .g-borboleta{opacity:1;animation:nnBorboleta 2.6s ease-in-out infinite}
-  @keyframes nnBorboleta{0%,100%{transform:translate(0,0) rotate(-6deg)}30%{transform:translate(-16px,-12px) rotate(8deg)}60%{transform:translate(6px,-20px) rotate(-10deg)}}
-  .nn-gato .g-zzz{opacity:0;font:700 13px Georgia,serif;fill:var(--muted)}
+  @keyframes nnBorboleta{0%,100%{transform:translate(0,0) rotate(-6deg)}30%{transform:translate(-20px,-13px) rotate(8deg)}60%{transform:translate(4px,-22px) rotate(-10deg)}}
+  .nn-gato .g-zzz{opacity:0;font:700 12px Georgia,serif;fill:var(--muted)}
   .nn-gato.g-dorme .g-zzz{opacity:1;animation:nnZzz 2.2s ease-in-out infinite}
-  .nn-gato.g-dorme .g-palpebra{transform:scaleY(1)}
-  .nn-gato.g-dorme .g-cabeca{animation-duration:5.5s}
+  .nn-gato.g-dorme .g-inteiro{transform:scale(.88,.74)}
+  .nn-gato.g-dorme .g-rabo{animation-duration:5s}
   @keyframes nnZzz{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(-5px);opacity:1}}
-  .nn-gato .g-coracao{opacity:0;transform-origin:78px 30px}
+  .nn-gato .g-coracao{opacity:0;transform-origin:94px 44px}
   .nn-gato.g-ama .g-coracao{opacity:1;animation:nnCoracao 1.4s ease-out}
   @keyframes nnCoracao{0%{transform:translateY(6px) scale(.6);opacity:0}35%{opacity:1}100%{transform:translateY(-14px) scale(1.1);opacity:0}}
   .nn-gato.g-ronrona svg{animation:nnRonrona .16s ease-in-out 14}
   @keyframes nnRonrona{0%,100%{transform:translateX(0)}50%{transform:translateX(.7px)}}
-  .nn-gato-balao{position:absolute;left:56px;top:-26px;max-width:190px;width:max-content;background:var(--surface);color:var(--muted);border:1px solid var(--line);border-radius:14px 14px 14px 3px;padding:5px 10px;font-size:.78rem;font-style:italic;line-height:1.3;box-shadow:var(--shadow);opacity:0;transform:translateY(4px) scale(.96);transition:opacity .35s ease,transform .35s ease;pointer-events:none;z-index:4;text-align:left}
-  .nn-gato-balao.mostra{opacity:.96;transform:none}
   @media (max-width:640px){
-    .nn-gato{width:60px;height:60px;margin-left:-4px}
-    .nn-gato-balao{left:40px;top:-30px;max-width:150px;font-size:.72rem}
-    .hero .logo{gap:2px}
+    .nn-gato{width:88px}
+    .nn-gato svg{width:88px;height:78px}
+    .nn-gato-balao{max-width:88px;font-size:.66rem;min-height:2.4em}
+    .hero .logo{gap:4px}
   }
   @media (prefers-reduced-motion: reduce){
-    .nn-gato .g-cabeca,.nn-gato.g-caca .g-borboleta,.nn-gato.g-dorme .g-zzz,.nn-gato.g-ama .g-coracao,.nn-gato.g-ronrona svg{animation:none!important}
+    .nn-gato .g-corpo,.nn-gato .g-rabo,.nn-gato.g-caca .g-borboleta,.nn-gato.g-dorme .g-zzz,.nn-gato.g-ama .g-coracao,.nn-gato.g-ronrona svg,.nn-gato.g-rola .g-inteiro,.nn-gato.g-caca .g-inteiro{animation:none!important}
     .nn-gato *{transition:none!important}
   }
 
@@ -852,38 +865,54 @@
       <div>
         <p class="kicker">Receitas · Histórias · Programas · Vendas</p>
         <div class="logo">
-          <button type="button" class="nn-gato" id="nn-gato" aria-label="Gatinho mascote do Nossas Novidades. Toque para ele reagir.">
-            <span class="nn-gato-balao" id="nn-gato-balao" aria-live="polite"></span>
-            <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-              <g class="g-borboleta"><ellipse cx="80" cy="14" rx="6" ry="4" fill="#f57c00" transform="rotate(-30 80 14)"/><ellipse cx="90" cy="14" rx="6" ry="4" fill="#7e22ce" transform="rotate(30 90 14)"/><rect x="84" y="10" width="2.4" height="10" rx="1.2" fill="#263238"/></g>
-              <text class="g-zzz" x="76" y="26">z z</text>
-              <path class="g-coracao" d="M78 34c-2-4-9-4-9 1 0 4 5 6 9 9 4-3 9-5 9-9 0-5-7-5-9-1Z" fill="#e11d48"/>
-              <g class="g-cabeca">
-                <path class="g-orelha g-orelha-e" d="M22 40 16 12l24 14Z" fill="#37474f"/>
-                <path class="g-orelha g-orelha-d" d="M78 40 84 12 60 26Z" fill="#37474f"/>
-                <path d="M25 36 21 19l15 9Z" fill="#f8bbd0"/>
-                <path d="M75 36l4-17-15 9Z" fill="#f8bbd0"/>
-                <ellipse cx="50" cy="58" rx="34" ry="30" fill="#455a64"/>
-                <ellipse cx="50" cy="66" rx="22" ry="17" fill="#eceff1" opacity=".55"/>
-                <path d="M38 32q3 6 0 11M50 29q0 7 0 12M62 32q-3 6 0 11" stroke="#263238" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/>
-                <ellipse cx="35" cy="54" rx="10.5" ry="11.5" fill="#a3e635"/>
-                <ellipse cx="65" cy="54" rx="10.5" ry="11.5" fill="#a3e635"/>
-                <g class="g-pupila" id="nn-gato-pupilas">
-                  <ellipse cx="35" cy="54" rx="3.2" ry="8.6" fill="#111827"/>
-                  <ellipse cx="65" cy="54" rx="3.2" ry="8.6" fill="#111827"/>
-                  <circle cx="32.6" cy="49.5" r="2.1" fill="#fff"/>
-                  <circle cx="62.6" cy="49.5" r="2.1" fill="#fff"/>
+          <button type="button" class="nn-gato" id="nn-gato" aria-label="Gatinho na casinha, mascote do Nossas Novidades. Toque para ele reagir.">
+            <svg viewBox="0 0 124 110" aria-hidden="true" focusable="false">
+              <g class="g-borboleta"><ellipse cx="100" cy="26" rx="6" ry="4" fill="#f57c00" transform="rotate(-30 100 26)"/><ellipse cx="110" cy="26" rx="6" ry="4" fill="#7e22ce" transform="rotate(30 110 26)"/><rect x="104" y="22" width="2.4" height="10" rx="1.2" fill="#263238"/></g>
+              <text class="g-zzz" x="92" y="40">z z</text>
+              <path class="g-coracao" d="M94 48c-2-4-9-4-9 1 0 4 5 6 9 9 4-3 9-5 9-9 0-5-7-5-9-1Z" fill="#e11d48"/>
+              <!-- casinha -->
+              <rect x="86" y="18" width="11" height="22" rx="2" fill="#8d6e63"/>
+              <path d="M8 52 52 14l44 38Z" fill="#b45309"/>
+              <path d="M14 52 52 20l38 32Z" fill="#d97706"/>
+              <rect x="20" y="50" width="64" height="54" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+              <circle cx="32" cy="64" r="7" fill="#bae6fd" stroke="#d97706" stroke-width="2"/>
+              <path d="M32 57v14M25 64h14" stroke="#d97706" stroke-width="1.6"/>
+              <path d="M42 104V74a14 14 0 0 1 28 0v30Z" fill="#263238"/>
+              <ellipse cx="52" cy="106" rx="46" ry="4" fill="#15803d" opacity=".35"/>
+              <!-- gatinho inteiro -->
+              <g class="g-inteiro">
+                <path class="g-rabo" d="M79 99q20-2 17-22" stroke="#37474f" stroke-width="7" fill="none" stroke-linecap="round"/>
+                <g class="g-corpo">
+                  <ellipse cx="62" cy="94" rx="21" ry="14" fill="#455a64"/>
+                  <ellipse cx="62" cy="97" rx="12" ry="8" fill="#eceff1" opacity=".6"/>
+                  <ellipse class="g-pata-frente" cx="48" cy="105" rx="8" ry="4.5" fill="#37474f"/>
+                  <ellipse cx="74" cy="105" rx="8" ry="4.5" fill="#37474f"/>
                 </g>
-                <path class="g-palpebra" d="M23 43h24v22q-12 5-24 0Z" fill="#455a64"/>
-                <path class="g-palpebra" d="M53 43h24v22q-12 5-24 0Z" fill="#455a64"/>
-                <path d="M46 68h8l-4 5Z" fill="#ec407a"/>
-                <path class="g-boca" d="M50 73q-2 4-7 3M50 73q2 4 7 3" stroke="#263238" stroke-width="2" fill="none" stroke-linecap="round"/>
-                <ellipse class="g-boca-aberta" cx="50" cy="76" rx="5" ry="4.4" fill="#7f1d1d"/>
-                <path class="g-lingua" d="M46 76h8v7q-4 3-8 0Z" fill="#f48fb1"/>
-                <path d="M14 64l16 3M15 74l15-2M86 64l-16 3M85 74l-15-2" stroke="#cfd8dc" stroke-width="1.8" stroke-linecap="round"/>
+                <path class="g-orelha g-orelha-e" d="M48 62 43 42l17 9Z" fill="#37474f"/>
+                <path class="g-orelha g-orelha-d" d="M76 62l5-20-17 9Z" fill="#37474f"/>
+                <path d="M49 58l-2-11 9 5Z" fill="#f8bbd0"/>
+                <path d="M75 58l2-11-9 5Z" fill="#f8bbd0"/>
+                <circle cx="62" cy="70" r="19" fill="#455a64"/>
+                <ellipse cx="62" cy="76" rx="12" ry="9" fill="#eceff1" opacity=".55"/>
+                <ellipse cx="54" cy="68" rx="6.4" ry="7" fill="#a3e635"/>
+                <ellipse cx="70" cy="68" rx="6.4" ry="7" fill="#a3e635"/>
+                <g class="g-pupila" id="nn-gato-pupilas">
+                  <ellipse cx="54" cy="68" rx="2" ry="5.2" fill="#111827"/>
+                  <ellipse cx="70" cy="68" rx="2" ry="5.2" fill="#111827"/>
+                  <circle cx="52.4" cy="65.4" r="1.3" fill="#fff"/>
+                  <circle cx="68.4" cy="65.4" r="1.3" fill="#fff"/>
+                </g>
+                <path class="g-palpebra" d="M47 61h14v14q-7 3-14 0Z" fill="#455a64"/>
+                <path class="g-palpebra" d="M63 61h14v14q-7 3-14 0Z" fill="#455a64"/>
+                <path d="M59 76h6l-3 3.6Z" fill="#ec407a"/>
+                <path d="M62 79.6q-1.6 3-5.4 2.2M62 79.6q1.6 3 5.4 2.2" stroke="#263238" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+                <ellipse class="g-boca-aberta" cx="62" cy="82" rx="3.6" ry="3.2" fill="#7f1d1d"/>
+                <path class="g-lingua" d="M59 82h6v6q-3 2.4-6 0Z" fill="#f48fb1"/>
+                <path d="M40 74l11 2M41 80l10-1M84 74l-11 2M83 80l-10-1" stroke="#cfd8dc" stroke-width="1.5" stroke-linecap="round"/>
+                <g class="g-patinha"><ellipse cx="82" cy="98" rx="7.5" ry="5.5" fill="#455a64"/><path d="M78 95v4M82 94v5M86 95v4" stroke="#263238" stroke-width="1.4" stroke-linecap="round"/></g>
               </g>
-              <g class="g-patinha"><ellipse cx="72" cy="90" rx="11" ry="8" fill="#455a64"/><path d="M66 86v5M72 84v6M78 86v5" stroke="#263238" stroke-width="1.8" stroke-linecap="round"/></g>
             </svg>
+            <span class="nn-gato-balao" id="nn-gato-balao" aria-live="polite"></span>
           </button>
           <h1 id="blog-title" class="logo-name">Nossas Novidades<span class="logo-sub">Receitas · Histórias · Programas · Vendas</span></h1>
         </div>
@@ -4384,6 +4413,10 @@
     function(){ classe("g-boceja",1900); sussurra("bocejo… só um cochilo."); },
     function(){ classe("g-lambe",2600); sussurra("lambe, lambe… patinha limpa."); },
     function(){ classe("g-caca",4200); classe("g-dilata",4200); sussurra("psiu… uma borboleta!"); },
+    function(){ classe("g-sai",2600); sussurra("saí da casinha para ver você!"); },
+    function(){ classe("g-entra",2400); sussurra("vou só espiar da casinha…"); },
+    function(){ classe("g-espreguica",2200); sussurra("espreguiça… que preguiça boa."); },
+    function(){ classe("g-rola",1750); sussurra("rola, rola… barriguinha para cima!"); },
     function(){ sussurra(frases[fraseIdx++%frases.length],3800); },
     function(){
       ocupado=true; classe("g-dorme",5200); sussurra("zzz… me acorda com um toque?",3000);
@@ -4410,7 +4443,7 @@
     new IntersectionObserver(function(es){visivel=es[0].isIntersecting;},{threshold:.05}).observe(gato);
   }
   if(!calmo){
-    setTimeout(function(){sussurra("psiu… oi! eu sou o gatinho daqui.",3800);},1400);
+    setTimeout(function(){sussurra("psiu… oi! moro nesta casinha.",3800);},1400);
     setTimeout(pisca,1800);
     setTimeout(rotina,6500);
   }
