@@ -4772,38 +4772,21 @@
 })();
 </script>
 
-<!-- ===== Sons leves da casinha (2026-12-15) ===== -->
+<!-- ===== Sons leves da casinha: só ao tocar (2026-12-15) ===== -->
 <style>
-.nn-som-btn{position:absolute;z-index:9;width:27px;height:27px;padding:0;display:grid;place-items:center;border-radius:999px;border:1px solid rgba(122,82,0,.35);background:rgba(255,247,214,.92);box-shadow:0 2px 6px rgba(0,0,0,.18);font-size:13px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.nn-som-btn:active{transform:scale(.92)}
-.nn-som-btn:focus-visible{outline:3px solid #d98e2b;outline-offset:2px}
+/* amiguinhos tocáveis: área de toque um pouco maior, sem mudar o desenho */
+.nn-evo span{pointer-events:auto;cursor:pointer;padding:5px;margin:-5px;-webkit-tap-highlight-color:transparent}
+.nn-gato.g-visita-abelha .g-abelhinha,.nn-gato.g-visita-joaninha .g-joaninha,
+.nn-gato.g-visita-passarinho .g-passarinho,.nn-gato.g-visita-ratinho .g-ratinho,
+.nn-gato.g-visita-peixinho .g-peixinho{pointer-events:auto;cursor:pointer}
 </style>
 <script>
 (function(){
  "use strict";
  var gato=document.querySelector('.nn-gato'); if(!gato||gato.dataset.som)return; gato.dataset.som='1';
- var CHAVE='nn_casinha_som_v1', ligado=true;
- try{ligado=localStorage.getItem(CHAVE)!=='0'}catch(e){}
- var ctx=null, master=null, interagiu=false, ultimoMiado=0, ultimoAmbiente=0, ultimoAmigo=0;
-
- /* botãozinho de ligar/desligar, ao lado da casinha (fora do botão do gato) */
- var pai=gato.parentNode, btn=document.createElement('button');
- btn.type='button'; btn.className='nn-som-btn';
- function rotulo(){btn.textContent=ligado?'🔈':'🔇';btn.setAttribute('aria-pressed',ligado?'true':'false');
-   btn.title=ligado?'Som da casinha ligado. Toque para desligar.':'Som da casinha desligado. Toque para ligar.';
-   btn.setAttribute('aria-label',btn.title)}
- rotulo();
- if(pai){
-   if(getComputedStyle(pai).position==='static')pai.style.position='relative';
-   pai.insertBefore(btn,gato.nextSibling);
-   var posiciona=function(){btn.style.left=(gato.offsetLeft+gato.offsetWidth-12)+'px';
-     btn.style.top=(gato.offsetTop+gato.offsetHeight-16)+'px'};
-   posiciona(); addEventListener('resize',posiciona);
-   setTimeout(posiciona,400); setTimeout(posiciona,1600);
- }
+ var ctx=null, master=null, ultimoToque=0;
 
  function garanteCtx(){
-   if(!ligado)return false;
    var AC=window.AudioContext||window.webkitAudioContext; if(!AC)return false;
    if(!ctx){
      ctx=new AC();
@@ -4857,63 +4840,55 @@
  };
  var porEmoji={'🦋':'borboleta','🐝':'abelha','🐞':'joaninha','🐦':'passarinho','🐸':'sapo',
    '🐶':'cachorro','🐢':'tartaruga','🦔':'ourico','🦉':'coruja','✨':'vagalume','🌙':'lua','🐌':'caracol'};
+
+ /* SOM SÓ NO TOQUE: nada ambiente, nada ao aparecer/evoluir, sem botão de desligar */
  function toca(nome){
-   if(!ligado||document.hidden||!sons[nome])return false;
+   if(document.hidden||!sons[nome])return false;
+   var agora=Date.now(); if(agora-ultimoToque<350)return false; ultimoToque=agora;
    if(!garanteCtx())return false;
    try{sons[nome]()}catch(e){return false}
    return true;
  }
 
- /* som só depois de interação do visitante (regra do navegador) */
- function interagiuAgora(){interagiu=true;if(ligado)garanteCtx()}
- addEventListener('pointerdown',interagiuAgora,{passive:true});
- addEventListener('keydown',interagiuAgora);
+ /* tocar no gato: miado leve (o carinho/evolução continuam nos outros códigos) */
+ gato.addEventListener('click',function(){ toca('gato'); });
 
- /* miado leve ao tocar no gato (com respiro para não virar metralhadora) */
- gato.addEventListener('click',function(){
-   interagiu=true;
-   var agora=Date.now(); if(agora-ultimoMiado<750)return; ultimoMiado=agora;
-   toca('gato');
- });
-
- /* amiguinho novo aparecendo/evoluindo (inclui o visitante surpresa) */
+ /* tocar em cada amiguinho visível da evolução: só o som dele, sem miado junto */
+ function ligaAmigo(el){
+   if(!el||el.dataset.somToque)return;
+   var nome=porEmoji[(el.textContent||'').trim()]; if(!nome)return;
+   el.dataset.somToque='1';
+   el.setAttribute('title','Toque para ouvir');
+   el.addEventListener('click',function(ev){
+     ev.stopPropagation(); ev.preventDefault();
+     toca(nome);
+   });
+ }
+ function ligaAmigos(){
+   var lista=gato.querySelectorAll('.nn-evo span');
+   Array.prototype.forEach.call(lista,ligaAmigo);
+ }
+ ligaAmigos();
+ /* amiguinhos que surgirem depois (evolução/visitante surpresa) também ficam tocáveis,
+    mas NENHUM som toca sozinho ao aparecerem */
  if('MutationObserver' in window){
-   new MutationObserver(function(muts){
-     muts.forEach(function(m){
-       Array.prototype.forEach.call(m.addedNodes,function(n){
-         if(!n||n.nodeType!==1||!n.textContent)return;
-         var nome=porEmoji[n.textContent.trim()]; if(!nome)return;
-         if(!interagiu)return; /* nunca som automático ao abrir */
-         var agora=Date.now(); if(agora-ultimoAmigo<1200)return; ultimoAmigo=agora;
-         setTimeout(function(){toca(nome)},480); /* depois do miado do carinho */
-       });
-     });
-   }).observe(gato,{childList:true,subtree:true});
-
-   /* visitas da rotina (abelha, passarinho etc): bem de vez em quando */
-   var porClasse={'g-visita-abelha':'abelha','g-visita-joaninha':'joaninha',
-     'g-visita-passarinho':'passarinho','g-visita-ratinho':'ratinho',
-     'g-visita-peixinho':'peixinho','g-mia':'gato','g-caca':'borboleta'};
-   new MutationObserver(function(muts){
-     if(!interagiu||!ligado)return;
-     var agora=Date.now(); if(agora-ultimoAmbiente<30000)return;
-     for(var i=0;i<muts.length;i++){
-       var antes=(muts[i].oldValue||'').split(/\s+/), novas=[];
-       gato.classList.forEach(function(c){if(antes.indexOf(c)<0)novas.push(c)});
-       for(var j=0;j<novas.length;j++){
-         if(porClasse[novas[j]]){ultimoAmbiente=agora;toca(porClasse[novas[j]]);return}
-       }
-     }
-   }).observe(gato,{attributes:true,attributeFilter:['class'],attributeOldValue:true});
+   new MutationObserver(ligaAmigos).observe(gato,{childList:true,subtree:true});
  }
 
- btn.addEventListener('click',function(ev){
-   ev.stopPropagation(); ev.preventDefault(); interagiu=true;
-   ligado=!ligado;
-   try{localStorage.setItem(CHAVE,ligado?'1':'0')}catch(e){}
-   rotulo();
-   if(ligado){ultimoMiado=Date.now();toca('gato')} /* confirmação suave */
-   else if(ctx&&ctx.state==='running')ctx.suspend();
+ /* visitantes da rotina (abelha, joaninha, passarinho, ratinho, peixinho):
+    som só se tocar neles enquanto estão visíveis */
+ var visitantes=[['.g-abelhinha','abelha','g-visita-abelha'],
+   ['.g-joaninha','joaninha','g-visita-joaninha'],
+   ['.g-passarinho','passarinho','g-visita-passarinho'],
+   ['.g-ratinho','ratinho','g-visita-ratinho'],
+   ['.g-peixinho','peixinho','g-visita-peixinho']];
+ visitantes.forEach(function(v){
+   var el=gato.querySelector(v[0]); if(!el)return;
+   el.addEventListener('click',function(ev){
+     if(!gato.classList.contains(v[2]))return; /* invisível: toque é do gato */
+     ev.stopPropagation(); ev.preventDefault();
+     toca(v[1]);
+   });
  });
 })();
 </script>
