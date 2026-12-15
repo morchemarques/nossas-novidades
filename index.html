@@ -4721,5 +4721,55 @@
   liga();
 })();
 </script>
+
+<!-- ===== Casinha viva que evolui (2026-12-15) ===== -->
+<style>
+.nn-evo{position:absolute;inset:0;pointer-events:none;z-index:5}
+.nn-evo span{position:absolute;font-size:15px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));animation:nnEvoFloat 3.4s ease-in-out infinite}
+.nn-evo .e1{left:-8px;top:6px}.nn-evo .e2{right:-9px;top:2px;animation-delay:.6s}
+.nn-evo .e3{left:-10px;bottom:26px;animation-delay:1.1s}.nn-evo .e4{right:-10px;bottom:30px;animation-delay:.3s}
+.nn-evo .e5{left:2px;top:-10px;animation-delay:1.6s}.nn-evo .e6{right:4px;top:-11px;animation-delay:.9s}
+.nn-evo .e7{left:-6px;bottom:8px;animation-delay:2s}.nn-evo .e8{right:-7px;bottom:10px;animation-delay:1.4s}
+@keyframes nnEvoFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-5px) rotate(5deg)}}
+.nn-evo-nivel{position:absolute;right:-4px;bottom:22px;z-index:6;background:#fff7d6;color:#7a5200;border:1px solid #ecd27a;border-radius:999px;font-size:10px;font-weight:700;padding:1px 6px;box-shadow:0 2px 6px rgba(0,0,0,.18);pointer-events:none}
+.nn-evo-noite .nn-evo span{filter:drop-shadow(0 0 6px rgba(255,240,170,.9))}
+@media (prefers-reduced-motion:reduce){.nn-evo span{animation:none!important}}
+</style>
+<script>
+(function(){
+ var gato=document.querySelector('.nn-gato'); if(!gato||gato.dataset.evo)return; gato.dataset.evo='1';
+ var balao=gato.querySelector('.nn-gato-balao');
+ var agora=new Date(), hora=agora.getHours(), noite=(hora>=19||hora<6);
+ var chave='nn_casinha_evolucao_v1', dados={visitas:0,carinho:0,dia:''};
+ try{dados=Object.assign(dados,JSON.parse(localStorage.getItem(chave)||'{}'))}catch(e){}
+ var hoje=agora.toISOString().slice(0,10);
+ if(dados.dia!==hoje){dados.visitas=(dados.visitas||0)+1;dados.dia=hoje}
+ function salvar(){try{localStorage.setItem(chave,JSON.stringify(dados))}catch(e){}}
+ salvar();
+ // Evolui com visitas e carinho: cada nivel libera um amiguinho novo
+ var pontos=dados.visitas*2+Math.floor((dados.carinho||0)/3);
+ var nivel=Math.min(8,1+Math.floor(pontos/2));
+ var amigosDia=['🦋','🐝','🐞','🐦','🐸','🐶','🐢','🦔'];
+ var amigosNoite=['🦉','✨','🦋','🐸','🐶','🌙','🐢','🦔'];
+ var amigos=noite?amigosNoite:amigosDia;
+ if(noite)gato.classList.add('nn-evo-noite');
+ var camada=document.createElement('span');camada.className='nn-evo';camada.setAttribute('aria-hidden','true');
+ for(var i=0;i<nivel;i++){var s=document.createElement('span');s.className='e'+(i+1);s.textContent=amigos[i];camada.appendChild(s)}
+ gato.appendChild(camada);
+ var selo=document.createElement('span');selo.className='nn-evo-nivel';selo.textContent=(noite?'🌙':'☀️')+' Nv '+nivel;gato.appendChild(selo);
+ var frases=noite?['Boa noite! A coruja chegou 🦉','Hora de descansar na casinha 🌙','Os vagalumes vieram visitar ✨','Sonhos bons para você!']
+   :['Bom dia! Olha quem chegou 🦋','A casinha está ganhando amigos!','Volte amanhã, tem novidade aqui','Carinho faz a casinha evoluir 💛','Hoje tem visita nova no jardim!'];
+ function falar(t){if(!balao)return;balao.textContent=t;balao.classList.add('mostra');clearTimeout(balao._t);balao._t=setTimeout(function(){balao.classList.remove('mostra')},4200)}
+ setTimeout(function(){falar(frases[Math.floor(Math.random()*frases.length)]+' (Nv '+nivel+')')},1600);
+ // Com o tempo na pagina, um visitante surpresa aparece
+ setTimeout(function(){var s=document.createElement('span');s.className='e'+(1+Math.floor(Math.random()*8));s.textContent=noite?'✨':'🐌';camada.appendChild(s);falar(noite?'Um vagalume piscou para você ✨':'Um caracol veio passear 🐌')},45000);
+ gato.addEventListener('click',function(){
+   dados.carinho=(dados.carinho||0)+1;salvar();
+   var novo=Math.min(8,1+Math.floor((dados.visitas*2+Math.floor(dados.carinho/3))/2));
+   if(novo>nivel){nivel=novo;var s=document.createElement('span');s.className='e'+nivel;s.textContent=amigos[nivel-1];camada.appendChild(s);selo.textContent=(noite?'🌙':'☀️')+' Nv '+nivel;falar('A casinha evoluiu! Novo amigo chegou 🎉 Nv '+nivel)}
+   else if(dados.carinho%3===0)falar('Miau! Obrigado pelo carinho 💛');
+ });
+})();
+</script>
 </body>
 </html>
