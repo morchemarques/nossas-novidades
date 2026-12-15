@@ -743,9 +743,89 @@
   .album-card .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
   .install-steps{margin:10px 0 0;padding-left:22px}
   .install-steps li{margin:6px 0}
+  /* ===== Gatinho mascote no canto do título ===== */
+  .hero .logo{display:flex;align-items:center;gap:6px}
+  .hero .logo .logo-name{min-width:0}
+  .nn-gato{position:relative;flex:none;width:82px;height:82px;margin-left:-8px;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:3}
+  .nn-gato:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:50%}
+  .nn-gato svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 4px 8px rgba(29,70,48,.25))}
+  .nn-gato .g-cabeca{transform-origin:50px 58px;animation:nnGatoRespira 3.6s ease-in-out infinite}
+  @keyframes nnGatoRespira{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+  .nn-gato .g-orelha{transform-origin:50px 34px;transition:transform .18s ease}
+  .nn-gato.g-orelha-mexe .g-orelha-e{transform:rotate(-9deg)}
+  .nn-gato.g-orelha-mexe .g-orelha-d{transform:rotate(9deg)}
+  .nn-gato .g-palpebra{transform:scaleY(0);transform-origin:50px 52px;transition:transform .16s ease}
+  .nn-gato.g-pisca .g-palpebra{transform:scaleY(1)}
+  .nn-gato.g-pisca-devagar .g-palpebra{transform:scaleY(1);transition:transform .55s ease}
+  .nn-gato .g-pupila{transition:transform .12s ease-out}
+  .nn-gato .g-pupila ellipse{transition:rx .45s ease}
+  .nn-gato.g-dilata .g-pupila ellipse{rx:6.4}
+  .nn-gato .g-boca{transition:all .2s ease}
+  .nn-gato .g-boca-aberta{opacity:0;transform-origin:50px 72px;transform:scale(.4);transition:all .25s ease}
+  .nn-gato.g-mia .g-boca-aberta,.nn-gato.g-boceja .g-boca-aberta{opacity:1;transform:scale(1)}
+  .nn-gato.g-boceja .g-boca-aberta{transform:scale(1.7)}
+  .nn-gato .g-lingua{opacity:0;transform-origin:50px 76px;transform:scaleY(.3);transition:all .2s ease}
+  .nn-gato.g-lambe .g-lingua{opacity:1;transform:scaleY(1)}
+  .nn-gato .g-patinha{transform-origin:72px 88px;transform:translateY(14px);transition:transform .35s ease}
+  .nn-gato.g-lambe .g-patinha{transform:translateY(0) rotate(-8deg)}
+  .nn-gato .g-borboleta{opacity:0;transform-origin:84px 18px}
+  .nn-gato.g-caca .g-borboleta{opacity:1;animation:nnBorboleta 2.6s ease-in-out infinite}
+  @keyframes nnBorboleta{0%,100%{transform:translate(0,0) rotate(-6deg)}30%{transform:translate(-16px,-12px) rotate(8deg)}60%{transform:translate(6px,-20px) rotate(-10deg)}}
+  .nn-gato .g-zzz{opacity:0;font:700 13px Georgia,serif;fill:var(--muted)}
+  .nn-gato.g-dorme .g-zzz{opacity:1;animation:nnZzz 2.2s ease-in-out infinite}
+  .nn-gato.g-dorme .g-palpebra{transform:scaleY(1)}
+  .nn-gato.g-dorme .g-cabeca{animation-duration:5.5s}
+  @keyframes nnZzz{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(-5px);opacity:1}}
+  .nn-gato .g-coracao{opacity:0;transform-origin:78px 30px}
+  .nn-gato.g-ama .g-coracao{opacity:1;animation:nnCoracao 1.4s ease-out}
+  @keyframes nnCoracao{0%{transform:translateY(6px) scale(.6);opacity:0}35%{opacity:1}100%{transform:translateY(-14px) scale(1.1);opacity:0}}
+  .nn-gato.g-ronrona svg{animation:nnRonrona .16s ease-in-out 14}
+  @keyframes nnRonrona{0%,100%{transform:translateX(0)}50%{transform:translateX(.7px)}}
+  .nn-gato-balao{position:absolute;left:56px;top:-26px;max-width:190px;width:max-content;background:var(--surface);color:var(--muted);border:1px solid var(--line);border-radius:14px 14px 14px 3px;padding:5px 10px;font-size:.78rem;font-style:italic;line-height:1.3;box-shadow:var(--shadow);opacity:0;transform:translateY(4px) scale(.96);transition:opacity .35s ease,transform .35s ease;pointer-events:none;z-index:4;text-align:left}
+  .nn-gato-balao.mostra{opacity:.96;transform:none}
+  @media (max-width:640px){
+    .nn-gato{width:60px;height:60px;margin-left:-4px}
+    .nn-gato-balao{left:40px;top:-30px;max-width:150px;font-size:.72rem}
+    .hero .logo{gap:2px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .nn-gato .g-cabeca,.nn-gato.g-caca .g-borboleta,.nn-gato.g-dorme .g-zzz,.nn-gato.g-ama .g-coracao,.nn-gato.g-ronrona svg{animation:none!important}
+    .nn-gato *{transition:none!important}
+  }
+
+  /* ===== Animações, confete/tempero e clima da cidade ===== */
+  .btn,.tbtn,.btn-hero,.hero-cats button,.catnav button{transition:transform .18s ease,box-shadow .18s ease,filter .18s ease,background .18s ease}
+  @media (hover:hover){
+    .btn:hover,.tbtn:hover,.btn-hero:hover,.hero-cats button:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(29,70,48,.20)}
+    .post:hover,.sec-card:hover,.album-card:hover,.panel-art:hover{transform:translateY(-4px)}
+  }
+  .btn:active,.tbtn:active,.btn-hero:active,.hero-cats button:active{transform:scale(.96)}
+  .post,.sec-card,.album-card,.panel-art,.benefit{transition:transform .25s ease,box-shadow .25s ease}
+  .nn-reveal{opacity:0;transform:translateY(18px)}
+  .nn-reveal.nn-in{opacity:1;transform:none;transition:opacity .55s ease,transform .55s ease}
+  .hero .logo,.hero #blog-tagline,.hero-actions,.hero-cats{animation:nnSobe .7s ease both}
+  .hero #blog-tagline{animation-delay:.08s}.hero-actions{animation-delay:.16s}.hero-cats{animation-delay:.24s}
+  @keyframes nnSobe{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  #nn-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+  body.modo-painel #nn-fx,body.modo-login #nn-fx{display:none}
+  .clima-box{margin-top:14px;max-width:520px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px 16px;text-align:left}
+  .clima-box[hidden]{display:none}
+  .clima-box p{margin:6px 0;color:var(--muted);font-size:.92rem}
+  .clima-box .clima-agora{font-size:1.25rem;font-weight:800;color:var(--ink)}
+  .clima-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .clima-form input{flex:1 1 180px;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface2);color:var(--ink);font-size:1rem}
+  .clima-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  @media (prefers-reduced-motion: reduce){
+    .btn,.tbtn,.btn-hero,.hero-cats button,.post,.sec-card,.album-card,.panel-art,.benefit{transition:none!important}
+    .btn:hover,.tbtn:hover,.btn-hero:hover,.post:hover,.sec-card:hover{transform:none!important}
+    .hero .logo,.hero #blog-tagline,.hero-actions,.hero-cats{animation:none!important}
+    .nn-reveal{opacity:1;transform:none}
+    #nn-fx{display:none}
+  }
 </style>
 </head>
 <body>
+<canvas id="nn-fx" aria-hidden="true"></canvas>
 
 <div class="topbar">
   <div class="wrap">
@@ -772,6 +852,39 @@
       <div>
         <p class="kicker">Receitas · Histórias · Programas · Vendas</p>
         <div class="logo">
+          <button type="button" class="nn-gato" id="nn-gato" aria-label="Gatinho mascote do Nossas Novidades. Toque para ele reagir.">
+            <span class="nn-gato-balao" id="nn-gato-balao" aria-live="polite"></span>
+            <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+              <g class="g-borboleta"><ellipse cx="80" cy="14" rx="6" ry="4" fill="#f57c00" transform="rotate(-30 80 14)"/><ellipse cx="90" cy="14" rx="6" ry="4" fill="#7e22ce" transform="rotate(30 90 14)"/><rect x="84" y="10" width="2.4" height="10" rx="1.2" fill="#263238"/></g>
+              <text class="g-zzz" x="76" y="26">z z</text>
+              <path class="g-coracao" d="M78 34c-2-4-9-4-9 1 0 4 5 6 9 9 4-3 9-5 9-9 0-5-7-5-9-1Z" fill="#e11d48"/>
+              <g class="g-cabeca">
+                <path class="g-orelha g-orelha-e" d="M22 40 16 12l24 14Z" fill="#37474f"/>
+                <path class="g-orelha g-orelha-d" d="M78 40 84 12 60 26Z" fill="#37474f"/>
+                <path d="M25 36 21 19l15 9Z" fill="#f8bbd0"/>
+                <path d="M75 36l4-17-15 9Z" fill="#f8bbd0"/>
+                <ellipse cx="50" cy="58" rx="34" ry="30" fill="#455a64"/>
+                <ellipse cx="50" cy="66" rx="22" ry="17" fill="#eceff1" opacity=".55"/>
+                <path d="M38 32q3 6 0 11M50 29q0 7 0 12M62 32q-3 6 0 11" stroke="#263238" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/>
+                <ellipse cx="35" cy="54" rx="10.5" ry="11.5" fill="#a3e635"/>
+                <ellipse cx="65" cy="54" rx="10.5" ry="11.5" fill="#a3e635"/>
+                <g class="g-pupila" id="nn-gato-pupilas">
+                  <ellipse cx="35" cy="54" rx="3.2" ry="8.6" fill="#111827"/>
+                  <ellipse cx="65" cy="54" rx="3.2" ry="8.6" fill="#111827"/>
+                  <circle cx="32.6" cy="49.5" r="2.1" fill="#fff"/>
+                  <circle cx="62.6" cy="49.5" r="2.1" fill="#fff"/>
+                </g>
+                <path class="g-palpebra" d="M23 43h24v22q-12 5-24 0Z" fill="#455a64"/>
+                <path class="g-palpebra" d="M53 43h24v22q-12 5-24 0Z" fill="#455a64"/>
+                <path d="M46 68h8l-4 5Z" fill="#ec407a"/>
+                <path class="g-boca" d="M50 73q-2 4-7 3M50 73q2 4 7 3" stroke="#263238" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <ellipse class="g-boca-aberta" cx="50" cy="76" rx="5" ry="4.4" fill="#7f1d1d"/>
+                <path class="g-lingua" d="M46 76h8v7q-4 3-8 0Z" fill="#f48fb1"/>
+                <path d="M14 64l16 3M15 74l15-2M86 64l-16 3M85 74l-15-2" stroke="#cfd8dc" stroke-width="1.8" stroke-linecap="round"/>
+              </g>
+              <g class="g-patinha"><ellipse cx="72" cy="90" rx="11" ry="8" fill="#455a64"/><path d="M66 86v5M72 84v6M78 86v5" stroke="#263238" stroke-width="1.8" stroke-linecap="round"/></g>
+            </svg>
+          </button>
           <h1 id="blog-title" class="logo-name">Nossas Novidades<span class="logo-sub">Receitas · Histórias · Programas · Vendas</span></h1>
         </div>
         <p id="blog-tagline"></p>
@@ -779,6 +892,19 @@
           <button type="button" class="btn-hero" id="hero-posts">Ver postagens →</button>
           <button type="button" class="btn-hero" id="hero-install">📲 Instalar aplicativo</button>
           <button type="button" class="btn-hero" id="hero-album">📖 Meu álbum</button>
+          <button type="button" class="btn-hero" id="hero-clima" aria-expanded="false" aria-controls="clima-box">🌤️ Minha cidade</button>
+        </div>
+        <div class="clima-box" id="clima-box" hidden>
+          <div class="clima-agora" id="clima-agora">🌤️ Como está o tempo aí?</div>
+          <p id="clima-detalhe">Coloque a cidade onde você mora. Ela fica salva só neste navegador, e a página ganha animação de sol, poeira, vento ou chuva conforme o dia.</p>
+          <form class="clima-form" id="clima-form">
+            <input id="clima-cidade" type="text" placeholder="Sua cidade (ex.: Cosmópolis)" autocomplete="address-level2" maxlength="80">
+            <button type="submit" class="btn primary" id="clima-buscar">Ver previsão</button>
+          </form>
+          <div class="clima-acoes">
+            <button type="button" class="btn small" id="clima-fx">🎉 Confete: ligado</button>
+            <button type="button" class="btn small" id="clima-fechar">Recolher</button>
+          </div>
         </div>
         <div class="hero-cats">
           <button type="button" data-cat="receitas"><span class="dot receitas"></span>Receitas Autorais</button>
@@ -4201,6 +4327,231 @@
       if(!ok) toast("Não consegui carregar do banco. Mostrando a cópia do arquivo.");
     });
   }
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  var gato=document.getElementById("nn-gato");
+  if(!gato) return;
+  var balao=document.getElementById("nn-gato-balao");
+  var pupilas=document.getElementById("nn-gato-pupilas");
+  var calmo=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var visivel=true, ocupado=false, ultimoToque=0;
+  var frases=[
+    "psiu… já leu a receita de hoje?",
+    "miau baixinho… compartilha com quem você gosta?",
+    "ronron… instala o aplicativo, é rapidinho.",
+    "psiu… guarda no seu álbum para ver depois.",
+    "miau… tem história nova esperando você.",
+    "ronron… toca em mim de novo?",
+    "psiu… o vídeo do artigo está logo ali.",
+    "miau baixinho… obrigado pela visita!"
+  ];
+  var fraseIdx=Math.floor(Math.random()*frases.length);
+  function sussurra(texto,tempo){
+    balao.textContent=texto;
+    balao.classList.add("mostra");
+    clearTimeout(balao._t);
+    balao._t=setTimeout(function(){balao.classList.remove("mostra");},tempo||3400);
+  }
+  function classe(nome,tempo){
+    gato.classList.add(nome);
+    setTimeout(function(){gato.classList.remove(nome);},tempo);
+  }
+  function olhar(x,y){
+    var r=gato.getBoundingClientRect();
+    var cx=r.left+r.width/2, cy=r.top+r.height/2;
+    var dx=Math.max(-1,Math.min(1,(x-cx)/260));
+    var dy=Math.max(-1,Math.min(1,(y-cy)/260));
+    pupilas.style.transform="translate("+(dx*3.4)+"px,"+(dy*2.6)+"px)";
+  }
+  var ultimoOlhar=0;
+  function segue(e){
+    if(calmo||!visivel) return;
+    var agora=Date.now(); if(agora-ultimoOlhar<60) return; ultimoOlhar=agora;
+    var p=e.touches?e.touches[0]:e; if(p) olhar(p.clientX,p.clientY);
+  }
+  document.addEventListener("pointermove",segue,{passive:true});
+  document.addEventListener("touchmove",segue,{passive:true});
+
+  var acoes=[
+    function(){ classe("g-pisca-devagar",1250); sussurra("pisc… eu gosto de você."); },
+    function(){ classe("g-orelha-mexe",900); olhar(0,innerHeight/2); },
+    function(){ classe("g-dilata",2200); sussurra("uau… quanta novidade!"); },
+    function(){ classe("g-ronrona",2400); sussurra("ronron ronron…",2600); },
+    function(){ classe("g-mia",1100); sussurra("miau… bem baixinho."); },
+    function(){ classe("g-boceja",1900); sussurra("bocejo… só um cochilo."); },
+    function(){ classe("g-lambe",2600); sussurra("lambe, lambe… patinha limpa."); },
+    function(){ classe("g-caca",4200); classe("g-dilata",4200); sussurra("psiu… uma borboleta!"); },
+    function(){ sussurra(frases[fraseIdx++%frases.length],3800); },
+    function(){
+      ocupado=true; classe("g-dorme",5200); sussurra("zzz… me acorda com um toque?",3000);
+      setTimeout(function(){ocupado=false; classe("g-pisca-devagar",1100); sussurra("acordei! miau…");},5300);
+    }
+  ];
+  function pisca(){
+    if(visivel&&!calmo&&!gato.classList.contains("g-dorme")) classe("g-pisca",260);
+    setTimeout(pisca,2200+Math.random()*3400);
+  }
+  function rotina(){
+    if(visivel&&!calmo&&!ocupado&&document.visibilityState==="visible"){
+      acoes[Math.floor(Math.random()*acoes.length)]();
+    }
+    setTimeout(rotina,5200+Math.random()*5200);
+  }
+  gato.addEventListener("click",function(){
+    var agora=Date.now(); if(agora-ultimoToque<450) return; ultimoToque=agora;
+    gato.classList.remove("g-dorme"); ocupado=false;
+    classe("g-ama",1500); classe("g-ronrona",1800); classe("g-pisca-devagar",1100);
+    sussurra(frases[fraseIdx++%frases.length],3800);
+  });
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(function(es){visivel=es[0].isIntersecting;},{threshold:.05}).observe(gato);
+  }
+  if(!calmo){
+    setTimeout(function(){sussurra("psiu… oi! eu sou o gatinho daqui.",3800);},1400);
+    setTimeout(pisca,1800);
+    setTimeout(rotina,6500);
+  }
+})();
+</script>
+
+<script>
+/* ===== Animações, confete/pó de tempero e clima da cidade ===== */
+(function(){
+  "use strict";
+  var reduz = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* entrada suave dos cartões */
+  if(!reduz && "IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("nn-in"); io.unobserve(e.target); } }); },{threshold:.08});
+    var observa = function(){ document.querySelectorAll(".post,.sec-card,.benefit,.album-card").forEach(function(el){ if(!el.classList.contains("nn-reveal")){ el.classList.add("nn-reveal"); io.observe(el); } }); };
+    observa();
+    new MutationObserver(function(){ observa(); }).observe(document.body,{childList:true,subtree:true});
+  }
+  /* partículas */
+  var cv = document.getElementById("nn-fx"), ctx = cv && cv.getContext("2d");
+  var modo = "confete", ligado = true, parts = [], rodando = false, ultimo = 0;
+  try{ ligado = localStorage.getItem("nn_fx_v1") !== "0"; }catch(e){}
+  var CORES = ["#f57c00","#7e22ce","#0369a1","#15803d","#eab308","#ec407a"];
+  function tamanho(){ if(cv){ cv.width = innerWidth; cv.height = innerHeight; } }
+  tamanho(); addEventListener("resize", tamanho);
+  function nova(inicio){
+    var m = modo;
+    return { x: Math.random()*innerWidth, y: inicio ? Math.random()*innerHeight : -12,
+      vx: m==="vento" ? 2.2+Math.random()*3.2 : (Math.random()-.5)*.7,
+      vy: m==="chuva" ? 7+Math.random()*5 : m==="vento" ? (Math.random()-.5)*.8 : .35+Math.random()*.8,
+      r: m==="chuva" ? 1.1 : 1.6+Math.random()*2.6, a: Math.random()*6.28, va:(Math.random()-.5)*.08,
+      cor: CORES[(Math.random()*CORES.length)|0], forma:(Math.random()*3)|0 };
+  }
+  function quantidade(){ return modo==="chuva" ? 90 : modo==="vento" ? 42 : 46; }
+  function enche(){ parts = []; for(var i=0;i<quantidade();i++) parts.push(nova(true)); }
+  enche();
+  function desenha(t){
+    if(!rodando) return;
+    requestAnimationFrame(desenha);
+    if(t - ultimo < 33) return; ultimo = t;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p,i){
+      p.x += p.vx + (modo==="confete"||modo==="poeira"||modo==="sol" ? Math.sin(p.a)*.45 : 0);
+      p.y += p.vy; p.a += p.va;
+      if(p.y > innerHeight+14 || p.x > innerWidth+20 || p.x < -20) parts[i] = nova(false), parts[i].x = modo==="vento" ? -12 : Math.random()*innerWidth;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a);
+      if(modo==="chuva"){ ctx.strokeStyle="rgba(56,130,200,.55)"; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-2.5,11); ctx.stroke(); }
+      else if(modo==="vento"){ ctx.strokeStyle="rgba(120,160,180,.45)"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,0); ctx.quadraticCurveTo(14,-4,30,0); ctx.stroke(); }
+      else if(modo==="sol"){ ctx.fillStyle="rgba(250,190,40,.75)"; ctx.beginPath(); ctx.arc(0,0,p.r,0,6.29); ctx.fill(); }
+      else if(modo==="poeira"){ ctx.fillStyle="rgba(190,150,90,.55)"; ctx.beginPath(); ctx.arc(0,0,p.r*.8,0,6.29); ctx.fill(); }
+      else { ctx.globalAlpha=.82; ctx.fillStyle=p.cor;
+        if(p.forma===0) ctx.fillRect(-p.r,-p.r*.55,p.r*2,p.r*1.1);
+        else if(p.forma===1){ ctx.beginPath(); ctx.arc(0,0,p.r*.75,0,6.29); ctx.fill(); }
+        else { ctx.beginPath(); ctx.moveTo(0,-p.r); ctx.lineTo(p.r,p.r); ctx.lineTo(-p.r,p.r); ctx.closePath(); ctx.fill(); } }
+      ctx.restore();
+    });
+  }
+  function liga(){
+    var deve = ligado && !reduz && ctx && !document.hidden && !document.body.classList.contains("modo-painel");
+    if(deve && !rodando){ rodando = true; requestAnimationFrame(desenha); }
+    if(!deve){ rodando = false; if(ctx) ctx.clearRect(0,0,cv.width,cv.height); }
+    var b = document.getElementById("clima-fx");
+    if(b) b.textContent = ligado ? "🎉 Confete: ligado" : "🎉 Confete: desligado";
+  }
+  document.addEventListener("visibilitychange", liga);
+  new MutationObserver(liga).observe(document.body,{attributes:true,attributeFilter:["class"]});
+  function setModo(m){ if(modo!==m){ modo=m; enche(); } liga(); }
+  /* clima */
+  var box=document.getElementById("clima-box"), btn=document.getElementById("hero-clima"),
+      agora=document.getElementById("clima-agora"), detalhe=document.getElementById("clima-detalhe"),
+      input=document.getElementById("clima-cidade"), form=document.getElementById("clima-form");
+  if(!box || !btn) { liga(); return; }
+  function abre(v){ box.hidden = !v; btn.setAttribute("aria-expanded", v ? "true" : "false"); }
+  btn.addEventListener("click", function(){ abre(box.hidden); if(!box.hidden && input && !input.value) input.focus(); });
+  document.getElementById("clima-fechar").addEventListener("click", function(){ abre(false); });
+  document.getElementById("clima-fx").addEventListener("click", function(){
+    ligado = !ligado; try{ localStorage.setItem("nn_fx_v1", ligado ? "1" : "0"); }catch(e){} liga();
+  });
+  function leCache(){ try{ return JSON.parse(localStorage.getItem("nn_clima_v1")||"null"); }catch(e){ return null; } }
+  function salva(o){ try{ localStorage.setItem("nn_clima_v1", JSON.stringify(o)); }catch(e){} }
+  function descreve(code){
+    if(code===0) return ["☀️","céu limpo","sol"];
+    if(code===1||code===2) return ["🌤️","sol com nuvens","sol"];
+    if(code===3) return ["☁️","nublado","confete"];
+    if(code===45||code===48) return ["🌫️","neblina","poeira"];
+    if(code>=51&&code<=67||code>=80&&code<=82) return ["🌧️","chuva","chuva"];
+    if(code>=95) return ["⛈️","trovoada","chuva"];
+    if(code>=71&&code<=77||code===85||code===86) return ["❄️","neve","confete"];
+    return ["🌤️","tempo firme","sol"];
+  }
+  function mostra(c, velho){
+    var d = descreve(c.code), m = d[2];
+    if(m!=="chuva" && c.vento >= 28) m = "vento";
+    else if(m==="sol" && c.umidade != null && c.umidade < 35 && c.temp >= 30) m = "poeira";
+    agora.textContent = d[0] + " " + Math.round(c.temp) + "°C em " + c.rotulo;
+    detalhe.textContent = "Hoje: " + d[1] + ", mínima " + Math.round(c.min) + "°C, máxima " + Math.round(c.max) + "°C" +
+      (c.chuva != null ? ", chance de chuva " + c.chuva + "%" : "") + ", vento " + Math.round(c.vento) + " km/h." +
+      (velho ? " (última previsão salva — sem internet agora)" : "") +
+      " A animação da página acompanha o dia: " + ({sol:"solzinho dourado",chuva:"chuva caindo",vento:"vento passando",poeira:"poeirinha no ar",confete:"confete de tempero"})[m] + ".";
+    btn.textContent = d[0] + " " + Math.round(c.temp) + "°C · " + c.cidade;
+    if(input) input.value = c.cidade;
+    setModo(m);
+  }
+  function buscaPrevisao(cidade, lat, lon, rotulo){
+    var url = "https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+
+      "&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m"+
+      "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1";
+    return fetch(url).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){
+      var c = { cidade:cidade, rotulo:rotulo, lat:lat, lon:lon, ts:Date.now(),
+        temp:j.current.temperature_2m, umidade:j.current.relative_humidity_2m,
+        code:j.current.weather_code, vento:j.current.wind_speed_10m,
+        max:j.daily.temperature_2m_max[0], min:j.daily.temperature_2m_min[0],
+        chuva:j.daily.precipitation_probability_max ? j.daily.precipitation_probability_max[0] : null };
+      salva(c); mostra(c,false); return c;
+    });
+  }
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var nome = (input.value||"").trim(); if(!nome) return;
+    detalhe.textContent = "Procurando " + nome + "…";
+    fetch("https://geocoding-api.open-meteo.com/v1/search?count=5&language=pt&format=json&name="+encodeURIComponent(nome))
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(j){
+        var r = (j.results||[])[0]; if(!r) throw 1;
+        var rotulo = r.name + (r.admin1 ? "/" + r.admin1 : "");
+        return buscaPrevisao(r.name, r.latitude, r.longitude, rotulo);
+      })
+      .catch(function(e){
+        var c = leCache();
+        detalhe.textContent = e===1 ? "Não achei essa cidade. Confira o nome e tente de novo."
+          : "Sem internet para buscar a previsão agora." + (c ? " Mostrando a última salva." : " Tente de novo quando a internet voltar.");
+        if(c && e!==1) mostra(c,true);
+      });
+  });
+  var cache = leCache();
+  if(cache && cache.cidade){
+    mostra(cache, Date.now()-cache.ts > 30*60*1000);
+    if(Date.now()-cache.ts > 30*60*1000 && navigator.onLine)
+      buscaPrevisao(cache.cidade, cache.lat, cache.lon, cache.rotulo).catch(function(){});
+  }
+  liga();
 })();
 </script>
 </body>
