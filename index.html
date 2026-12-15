@@ -4771,5 +4771,151 @@
  });
 })();
 </script>
+
+<!-- ===== Sons leves da casinha (2026-12-15) ===== -->
+<style>
+.nn-som-btn{position:absolute;z-index:9;width:27px;height:27px;padding:0;display:grid;place-items:center;border-radius:999px;border:1px solid rgba(122,82,0,.35);background:rgba(255,247,214,.92);box-shadow:0 2px 6px rgba(0,0,0,.18);font-size:13px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nn-som-btn:active{transform:scale(.92)}
+.nn-som-btn:focus-visible{outline:3px solid #d98e2b;outline-offset:2px}
+</style>
+<script>
+(function(){
+ "use strict";
+ var gato=document.querySelector('.nn-gato'); if(!gato||gato.dataset.som)return; gato.dataset.som='1';
+ var CHAVE='nn_casinha_som_v1', ligado=true;
+ try{ligado=localStorage.getItem(CHAVE)!=='0'}catch(e){}
+ var ctx=null, master=null, interagiu=false, ultimoMiado=0, ultimoAmbiente=0, ultimoAmigo=0;
+
+ /* botãozinho de ligar/desligar, ao lado da casinha (fora do botão do gato) */
+ var pai=gato.parentNode, btn=document.createElement('button');
+ btn.type='button'; btn.className='nn-som-btn';
+ function rotulo(){btn.textContent=ligado?'🔈':'🔇';btn.setAttribute('aria-pressed',ligado?'true':'false');
+   btn.title=ligado?'Som da casinha ligado. Toque para desligar.':'Som da casinha desligado. Toque para ligar.';
+   btn.setAttribute('aria-label',btn.title)}
+ rotulo();
+ if(pai){
+   if(getComputedStyle(pai).position==='static')pai.style.position='relative';
+   pai.insertBefore(btn,gato.nextSibling);
+   var posiciona=function(){btn.style.left=(gato.offsetLeft+gato.offsetWidth-12)+'px';
+     btn.style.top=(gato.offsetTop+gato.offsetHeight-16)+'px'};
+   posiciona(); addEventListener('resize',posiciona);
+   setTimeout(posiciona,400); setTimeout(posiciona,1600);
+ }
+
+ function garanteCtx(){
+   if(!ligado)return false;
+   var AC=window.AudioContext||window.webkitAudioContext; if(!AC)return false;
+   if(!ctx){
+     ctx=new AC();
+     master=ctx.createGain(); master.gain.value=.9;
+     var comp=ctx.createDynamicsCompressor();
+     master.connect(comp); comp.connect(ctx.destination);
+   }
+   if(ctx.state==='suspended')ctx.resume();
+   return ctx.state!=='closed';
+ }
+ /* um tom suave com envelope; frequências em Hz, ganho bem baixinho */
+ function tom(f0,f1,atraso,dur,tipo,ganho){
+   if(!ctx)return;
+   var t=ctx.currentTime+(atraso||0), o=ctx.createOscillator(), g=ctx.createGain();
+   o.type=tipo||'sine';
+   o.frequency.setValueAtTime(Math.max(30,f0),t);
+   o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
+   g.gain.setValueAtTime(0.0001,t);
+   g.gain.exponentialRampToValueAtTime(ganho||.03,t+Math.min(.04,dur*.3));
+   g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+   o.connect(g); g.connect(master); o.start(t); o.stop(t+dur+.05);
+ }
+ function miado(){
+   var v=.92+Math.random()*.16; /* varia um pouquinho, sem irritar */
+   tom(540*v,850*v,0,.14,'triangle',.045);
+   tom(850*v,470*v,.13,.26,'triangle',.04);
+   tom(1080*v,940*v,.02,.3,'sine',.01);
+ }
+ var sons={
+   gato:miado,
+   passarinho:function(){tom(2350,3250,0,.09,'sine',.022);tom(2600,3450,.13,.09,'sine',.02);tom(2350,3100,.27,.11,'sine',.016)},
+   abelha:function(){ /* zumbidinho curto e baixinho */
+     if(!ctx)return; var t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain(),lfo=ctx.createOscillator(),lg=ctx.createGain(),f=ctx.createBiquadFilter();
+     o.type='sawtooth';o.frequency.value=165;f.type='lowpass';f.frequency.value=650;
+     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.012,t+.06);
+     g.gain.setValueAtTime(.012,t+.34);g.gain.exponentialRampToValueAtTime(.0001,t+.5);
+     lfo.frequency.value=24;lg.gain.value=.005;lfo.connect(lg);lg.connect(g.gain);
+     o.connect(f);f.connect(g);g.connect(master);o.start(t);lfo.start(t);o.stop(t+.55);lfo.stop(t+.55)},
+   sapo:function(){tom(210,125,0,.13,'triangle',.04);tom(195,115,.19,.15,'triangle',.034)},
+   cachorro:function(){tom(430,290,0,.13,'triangle',.04);tom(400,275,.19,.11,'triangle',.03)},
+   coruja:function(){tom(385,335,0,.24,'sine',.04);tom(375,325,.34,.3,'sine',.036)},
+   borboleta:function(){tom(1250,1850,0,.2,'sine',.018)},
+   joaninha:function(){tom(1450,1950,0,.16,'sine',.016)},
+   vagalume:function(){tom(1750,2350,0,.22,'sine',.014);tom(1950,2550,.24,.18,'sine',.01)},
+   caracol:function(){tom(700,980,0,.28,'sine',.016)},
+   tartaruga:function(){tom(520,680,0,.3,'sine',.018)},
+   ourico:function(){tom(980,760,0,.1,'triangle',.02);tom(1050,800,.13,.1,'triangle',.016)},
+   ratinho:function(){tom(1900,2400,0,.07,'sine',.016);tom(2000,2500,.1,.07,'sine',.013)},
+   peixinho:function(){tom(880,1420,0,.16,'sine',.02)},
+   lua:function(){tom(660,990,0,.4,'sine',.014)}
+ };
+ var porEmoji={'🦋':'borboleta','🐝':'abelha','🐞':'joaninha','🐦':'passarinho','🐸':'sapo',
+   '🐶':'cachorro','🐢':'tartaruga','🦔':'ourico','🦉':'coruja','✨':'vagalume','🌙':'lua','🐌':'caracol'};
+ function toca(nome){
+   if(!ligado||document.hidden||!sons[nome])return false;
+   if(!garanteCtx())return false;
+   try{sons[nome]()}catch(e){return false}
+   return true;
+ }
+
+ /* som só depois de interação do visitante (regra do navegador) */
+ function interagiuAgora(){interagiu=true;if(ligado)garanteCtx()}
+ addEventListener('pointerdown',interagiuAgora,{passive:true});
+ addEventListener('keydown',interagiuAgora);
+
+ /* miado leve ao tocar no gato (com respiro para não virar metralhadora) */
+ gato.addEventListener('click',function(){
+   interagiu=true;
+   var agora=Date.now(); if(agora-ultimoMiado<750)return; ultimoMiado=agora;
+   toca('gato');
+ });
+
+ /* amiguinho novo aparecendo/evoluindo (inclui o visitante surpresa) */
+ if('MutationObserver' in window){
+   new MutationObserver(function(muts){
+     muts.forEach(function(m){
+       Array.prototype.forEach.call(m.addedNodes,function(n){
+         if(!n||n.nodeType!==1||!n.textContent)return;
+         var nome=porEmoji[n.textContent.trim()]; if(!nome)return;
+         if(!interagiu)return; /* nunca som automático ao abrir */
+         var agora=Date.now(); if(agora-ultimoAmigo<1200)return; ultimoAmigo=agora;
+         setTimeout(function(){toca(nome)},480); /* depois do miado do carinho */
+       });
+     });
+   }).observe(gato,{childList:true,subtree:true});
+
+   /* visitas da rotina (abelha, passarinho etc): bem de vez em quando */
+   var porClasse={'g-visita-abelha':'abelha','g-visita-joaninha':'joaninha',
+     'g-visita-passarinho':'passarinho','g-visita-ratinho':'ratinho',
+     'g-visita-peixinho':'peixinho','g-mia':'gato','g-caca':'borboleta'};
+   new MutationObserver(function(muts){
+     if(!interagiu||!ligado)return;
+     var agora=Date.now(); if(agora-ultimoAmbiente<30000)return;
+     for(var i=0;i<muts.length;i++){
+       var antes=(muts[i].oldValue||'').split(/\s+/), novas=[];
+       gato.classList.forEach(function(c){if(antes.indexOf(c)<0)novas.push(c)});
+       for(var j=0;j<novas.length;j++){
+         if(porClasse[novas[j]]){ultimoAmbiente=agora;toca(porClasse[novas[j]]);return}
+       }
+     }
+   }).observe(gato,{attributes:true,attributeFilter:['class'],attributeOldValue:true});
+ }
+
+ btn.addEventListener('click',function(ev){
+   ev.stopPropagation(); ev.preventDefault(); interagiu=true;
+   ligado=!ligado;
+   try{localStorage.setItem(CHAVE,ligado?'1':'0')}catch(e){}
+   rotulo();
+   if(ligado){ultimoMiado=Date.now();toca('gato')} /* confirmação suave */
+   else if(ctx&&ctx.state==='running')ctx.suspend();
+ });
+})();
+</script>
 </body>
 </html>
