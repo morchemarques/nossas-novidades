@@ -4736,37 +4736,92 @@
 </style>
 <script>
 (function(){
+ /* Casinha evoluindo BEM devagar (2026-12-15): comeca so o gato.
+    No maximo 1 amiguinho novo por dia, cada um por uma acao diferente. */
  var gato=document.querySelector('.nn-gato'); if(!gato||gato.dataset.evo)return; gato.dataset.evo='1';
  var balao=gato.querySelector('.nn-gato-balao');
  var agora=new Date(), hora=agora.getHours(), noite=(hora>=19||hora<6);
- var chave='nn_casinha_evolucao_v1', dados={visitas:0,carinho:0,dia:''};
+ var chave='nn_casinha_evolucao_v1';
+ var dados={visitas:0,carinho:0,dia:''};
  try{dados=Object.assign(dados,JSON.parse(localStorage.getItem(chave)||'{}'))}catch(e){}
- var hoje=agora.toISOString().slice(0,10);
- if(dados.dia!==hoje){dados.visitas=(dados.visitas||0)+1;dados.dia=hoje}
+ function diaLocal(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+ var hoje=diaLocal(agora);
  function salvar(){try{localStorage.setItem(chave,JSON.stringify(dados))}catch(e){}}
- salvar();
- // Evolui com visitas e carinho: cada nivel libera um amiguinho novo
- var pontos=dados.visitas*2+Math.floor((dados.carinho||0)/3);
- var nivel=Math.min(8,1+Math.floor(pontos/2));
- var amigosDia=['🦋','🐝','🐞','🐦','🐸','🐶','🐢','🦔'];
- var amigosNoite=['🦉','✨','🦋','🐸','🐶','🌙','🐢','🦔'];
- var amigos=noite?amigosNoite:amigosDia;
+ function marca(lista){ if(lista.indexOf(hoje)<0){lista.push(hoje); if(lista.length>60)lista.splice(0,lista.length-60);} }
+ /* Migracao suave: quem ja estava em nivel alto volta a ver poucos amiguinhos
+    e ganha aos poucos. Carinho total e visitas sao preservados. */
+ if(!dados.v2){
+   dados.v2=1; dados.amigos=[]; dados.ultimoNovo=hoje; /* hoje: so o gato */
+   dados.diasVisitados=[]; dados.diasCarinho=[]; dados.diasExplorou=[];
+   dados.diasBusca=[]; dados.diasTempo=[]; dados.explorou=0; dados.buscas=0;
+ }
+ dados.amigos=dados.amigos||[]; dados.diasVisitados=dados.diasVisitados||[];
+ dados.diasCarinho=dados.diasCarinho||[]; dados.diasExplorou=dados.diasExplorou||[];
+ dados.diasBusca=dados.diasBusca||[]; dados.diasTempo=dados.diasTempo||[];
+ if(dados.dia!==hoje){dados.visitas=(dados.visitas||0)+1;dados.dia=hoje}
+ marca(dados.diasVisitados); salvar();
+
+ /* Ordem lenta: cada amiguinho pede uma acao diferente */
+ var ORDEM=[
+  {id:'borboleta',emoji:'🦋',frase:'Uma borboleta veio morar no jardim 🦋',
+   ok:function(d){return d.diasVisitados.length>=2}},                 /* voltar outro dia */
+  {id:'abelha',emoji:'🐝',frase:'Uma abelhinha chegou para ajudar 🐝',
+   ok:function(d){return (d.explorou||0)>=1}},                        /* abrir post/favorito/projeto */
+  {id:'joaninha',emoji:'🐞',frase:'Uma joaninha de sorte apareceu 🐞',
+   ok:function(d){return d.diasCarinho.length>=3}},                   /* carinho em 3 dias diferentes */
+  {id:'passarinho',emoji:'🐦',frase:'Um passarinho pousou no telhado 🐦',
+   ok:function(d){return d.diasBusca.length>=1}},                     /* usar busca ou compartilhar */
+  {id:'sapo',emoji:'🐸',frase:'Um sapinho veio visitar a casinha 🐸',
+   ok:function(d){return d.diasTempo.length>=2}},                     /* ficar 2min na pagina em 2 dias */
+  {id:'cachorro',emoji:'🐶',frase:'Um cachorrinho virou vizinho da casinha 🐶',
+   ok:function(d){return d.diasVisitados.length>=5}},                 /* visitas em 5 dias diferentes */
+  {id:'tartaruga',emoji:'🐢',frase:'Uma tartaruga chegou, sem pressa nenhuma 🐢',
+   ok:function(d){return (d.carinho||0)>=30&&d.diasCarinho.length>=5}},/* muito carinho, em varios dias */
+  {id:'ourico',emoji:'🦔',frase:'Um ouriço tímido apareceu no jardim 🦔',
+   ok:function(d){return d.diasExplorou.length>=3&&d.diasVisitados.length>=7}} /* explorar em 3 dias + 7 visitas */
+ ];
  if(noite)gato.classList.add('nn-evo-noite');
  var camada=document.createElement('span');camada.className='nn-evo';camada.setAttribute('aria-hidden','true');
- for(var i=0;i<nivel;i++){var s=document.createElement('span');s.className='e'+(i+1);s.textContent=amigos[i];camada.appendChild(s)}
  gato.appendChild(camada);
- var frases=noite?['Boa noite! A coruja chegou 🦉','Hora de descansar na casinha 🌙','Os vagalumes vieram visitar ✨','Sonhos bons para você!']
-   :['Bom dia! Olha quem chegou 🦋','A casinha está ganhando amigos!','Volte amanhã, tem novidade aqui','Carinho faz a casinha evoluir 💛','Hoje tem visita nova no jardim!'];
- function falar(t){if(!balao)return;balao.textContent=t;balao.classList.add('mostra');clearTimeout(balao._t);balao._t=setTimeout(function(){balao.classList.remove('mostra')},4200)}
- setTimeout(function(){falar(frases[Math.floor(Math.random()*frases.length)])},1600);
- // Com o tempo na pagina, um visitante surpresa aparece
- setTimeout(function(){var s=document.createElement('span');s.className='e'+(1+Math.floor(Math.random()*8));s.textContent=noite?'✨':'🐌';camada.appendChild(s);falar(noite?'Um vagalume piscou para você ✨':'Um caracol veio passear 🐌')},45000);
+ function mostraAmigo(idx){
+   var s=document.createElement('span');s.className='e'+(idx+1);
+   s.textContent=ORDEM[idx].emoji;s.dataset.amigo=ORDEM[idx].id;camada.appendChild(s);
+ }
+ dados.amigos.forEach(function(id){var i=ORDEM.findIndex(function(a){return a.id===id});if(i>=0)mostraAmigo(i)});
+ function falar(t){if(!balao)return;balao.textContent=t;balao.classList.add('mostra');clearTimeout(balao._t);balao._t=setTimeout(function(){balao.classList.remove('mostra')},4600)}
+ /* Tenta liberar SO o proximo amiguinho, no maximo 1 por dia */
+ function tentaEvoluir(){
+   if(dados.ultimoNovo===hoje)return false;             /* ja ganhou um hoje (ou dia da migracao) */
+   var prox=ORDEM[dados.amigos.length]; if(!prox)return false;
+   if(!prox.ok(dados))return false;
+   dados.amigos.push(prox.id); dados.ultimoNovo=hoje; salvar();
+   mostraAmigo(dados.amigos.length-1); falar(prox.frase); return true;
+ }
+ var frases=noite?['Boa noite! A casinha está quietinha 🌙','Hora de descansar na casinha 🌙','Sonhos bons para você!']
+   :['Bom dia! A casinha está ganhando amigos, devagarinho','Volte amanhã, quem sabe tem visita nova','Carinho com calma faz a casinha evoluir 💛'];
+ setTimeout(function(){ if(!tentaEvoluir()) falar(frases[Math.floor(Math.random()*frases.length)]); },1600);
+
+ /* Acoes diferentes que contam para a evolucao (sem pressa) */
  gato.addEventListener('click',function(){
-   dados.carinho=(dados.carinho||0)+1;salvar();
-   var novo=Math.min(8,1+Math.floor((dados.visitas*2+Math.floor(dados.carinho/3))/2));
-   if(novo>nivel){nivel=novo;var s=document.createElement('span');s.className='e'+nivel;s.textContent=amigos[nivel-1];camada.appendChild(s);falar('A casinha evoluiu! Novo amigo chegou 🎉')}
-   else if(dados.carinho%3===0)falar('Miau! Obrigado pelo carinho 💛');
+   dados.carinho=(dados.carinho||0)+1; marca(dados.diasCarinho); salvar();
+   if(!tentaEvoluir()&&dados.carinho%5===0)falar('Miau! Obrigado pelo carinho 💛');
  });
+ document.addEventListener('click',function(ev){
+   var el=ev.target&&ev.target.closest?ev.target.closest('a,button'):null;
+   if(!el||gato.contains(el))return;
+   var texto=(el.textContent||'').toLowerCase();
+   if(/compartilhar|whatsapp|e-mail|email/.test(texto)){ marca(dados.diasBusca); }
+   dados.explorou=(dados.explorou||0)+1; marca(dados.diasExplorou); salvar(); tentaEvoluir();
+ },true);
+ document.addEventListener('input',function(ev){
+   var el=ev.target; if(!el||!el.tagName)return;
+   var dica=((el.getAttribute&&el.getAttribute('placeholder'))||'')+' '+(el.type||'');
+   if(/pesquis|busca|search/i.test(dica)&&String(el.value||'').trim().length>=2){
+     dados.buscas=(dados.buscas||0)+1; marca(dados.diasBusca); salvar(); tentaEvoluir();
+   }
+ },true);
+ /* Ficar um tempo na pagina conta, mas so 1 vez por dia */
+ setTimeout(function(){ if(!document.hidden){marca(dados.diasTempo);salvar();tentaEvoluir();} },120000);
 })();
 </script>
 
