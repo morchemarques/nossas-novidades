@@ -394,6 +394,13 @@
   .video-controls .btn:hover{background:rgba(255,255,255,.24)}
   .video-controls .btn[aria-pressed="false"]{opacity:.55}
   .video-count{color:#fff;font-weight:700;font-size:.92rem;padding:0 4px}
+  /* envio do vídeo às redes: SOMENTE administrador (visitante não vê) */
+  .video-admin-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
+    background:#0d1520;padding:8px 10px 2px;color:#ffd54f;font-weight:700;font-size:.9rem}
+  .video-admin-actions[hidden]{display:none}
+  .video-admin-actions .btn{background:rgba(255,213,79,.16);border-color:transparent;color:#ffe082}
+  .video-admin-actions .btn:hover{background:rgba(255,213,79,.28)}
+  .btn-video-admin{border-color:#f9a825;color:#8d6e00;font-weight:700}
   .video-status{color:#dbe4ee;text-align:center;font-size:.9rem;min-height:1.3em;margin:0;
     background:#0d1520;padding:2px 10px 12px;border-radius:0 0 16px 16px}
   @media (max-width:600px){
@@ -1048,6 +1055,26 @@
         <div class="form-actions">
           <button type="button" class="btn primary" id="ganhos-save">Salvar ganhos</button>
         </div>
+        <hr />
+        <h3>🛍️ Produtos de afiliado Shopee</h3>
+        <p class="sub">Cadastre um produto: a página cria (ou atualiza) a postagem dele em <strong>Vendas e Ganhos</strong> e ele passa a ser sugerido nos artigos que combinam com as palavras-chave. Só links seus de afiliado, gerando comissão.</p>
+        <div class="field"><label for="afil-nome">Nome do produto</label>
+          <input type="text" id="afil-nome" placeholder="Ex.: Frigideira antiaderente" /></div>
+        <div class="field"><label for="afil-link">Link de afiliado (Shopee)</label>
+          <input type="url" id="afil-link" placeholder="Cole seu link de afiliado, começando com https://" /></div>
+        <div class="field"><label for="afil-preco">Preço (opcional)</label>
+          <input type="text" id="afil-preco" placeholder="Ex.: R$ 69,99 — confira na Shopee, o preço pode mudar" /></div>
+        <div class="field"><label for="afil-desc">Descrição (opcional)</label>
+          <textarea class="short" id="afil-desc" placeholder="Para que serve, por que você indica..."></textarea></div>
+        <div class="field"><label for="afil-img">Imagem do produto (opcional, endereço https)</label>
+          <input type="url" id="afil-img" placeholder="Sem imagem, usa a foto da seção Vendas e Ganhos" /></div>
+        <div class="field"><label for="afil-palavras">Palavras-chave para sugerir nos artigos (separadas por vírgula)</label>
+          <input type="text" id="afil-palavras" placeholder="Ex.: ovo, frito, frigideira" /></div>
+        <div class="form-actions">
+          <button type="button" class="btn primary" id="afil-cadastrar">➕ Cadastrar produto e criar postagem</button>
+          <button type="button" class="btn" id="afil-iniciais">Criar postagens dos meus 20 produtos atuais</button>
+        </div>
+        <p class="hint" id="afil-status" aria-live="polite"></p>
       </section>
 
       <!-- páginas -->
@@ -1073,6 +1100,13 @@
         <div class="form-actions">
           <button type="button" class="btn primary" id="pag-save">Salvar páginas</button>
         </div>
+        <hr />
+        <h3>💻 Nossos Programas — postagens dos projetos</h3>
+        <p class="sub">Cria de uma vez as postagens dos seus projetos em <strong>Nossos Programas</strong> (Rota Direta GPS, Nossas Novidades, Portal Favoritos, Super Labirinto e Calendário da Horta), com descrição, como funciona e para que serve. Se já existirem, atualiza sem duplicar.</p>
+        <div class="form-actions">
+          <button type="button" class="btn primary" id="prog-criar">💻 Criar/atualizar postagens dos projetos</button>
+        </div>
+        <p class="hint" id="prog-status" aria-live="polite"></p>
       </section>
 
       <!-- tema -->
@@ -1213,6 +1247,12 @@
       <button type="button" class="btn small" id="video-music" aria-pressed="true">🎵 Música: ligada</button>
       <button type="button" class="btn small" id="video-download" hidden>⬇ Baixar vídeo</button>
       <button type="button" class="btn small" id="video-close">✕ Fechar</button>
+    </div>
+    <div class="video-admin-actions" id="video-admin-actions" hidden>
+      <span>🔐 Administrador — enviar este vídeo:</span>
+      <button type="button" class="btn small" data-video-send="instagram" title="Gera e baixa o vídeo, copia título e descrição e abre o Instagram para você selecionar o arquivo">📸 Instagram</button>
+      <button type="button" class="btn small" data-video-send="facebook" title="Gera e baixa o vídeo, copia título e descrição e abre o Facebook para você selecionar o arquivo">👍 Facebook</button>
+      <button type="button" class="btn small" data-video-send="youtube" title="Gera e baixa o vídeo, copia título e descrição e abre o envio do YouTube para você selecionar o arquivo">▶ YouTube</button>
     </div>
     <p class="video-status" id="video-status"></p>
   </div>
@@ -1754,10 +1794,48 @@
     var base = location.href.split("#")[0];
     return base + "#post=" + encodeURIComponent(p.slug || p.id);
   }
+  /* ---------- compartilhar a postagem (livre para visitantes) ----------
+     Botão Compartilhar usa a folha de compartilhamento do aparelho
+     (Web Share API) quando existe; sem ela, copia o link. WhatsApp,
+     Facebook e X abrem a tela oficial de compartilhamento de cada rede. */
+  function copiarTexto(texto, msg){
+    function reserva(){
+      try{
+        var ta = document.createElement("textarea");
+        ta.value = texto; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        document.execCommand("copy"); ta.remove();
+        toast(msg || "Copiado! 🔗");
+      }catch(e){ toast(texto); }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(texto).then(function(){ toast(msg || "Copiado! 🔗"); }, reserva);
+    else reserva();
+  }
+  function compartilharPost(id){
+    var p = null; state.posts.forEach(function(x){ if(x.id === id) p = x; });
+    if(!p) return;
+    var dados = { title:p.title,
+                  text:p.title + " — " + state.settings.name,
+                  url:postUrl(p) };
+    if(navigator.share){
+      navigator.share(dados).catch(function(e){
+        if(e && e.name === "AbortError") return; /* visitante desistiu: sem aviso */
+        copiarTexto(dados.url, "Link copiado! 🔗");
+      });
+    } else copiarTexto(dados.url, "Link copiado! 🔗");
+  }
   function shareButtons(p){
     var url = postUrl(p);
     var zap = "https://wa.me/?text=" + encodeURIComponent(p.title + " — " + url);
-    return '<a class="btn small" href="'+esc(zap)+'" target="_blank" rel="noopener">💬 WhatsApp</a>'+
+    var face = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url);
+    var xis = "https://twitter.com/intent/tweet?text=" +
+      encodeURIComponent(p.title + " — " + state.settings.name) +
+      "&url=" + encodeURIComponent(url);
+    return '<button type="button" class="btn small" data-share="'+esc(p.id)+'" title="Compartilhar esta postagem">📤 Compartilhar</button>'+
+      '<a class="btn small" href="'+esc(zap)+'" target="_blank" rel="noopener">💬 WhatsApp</a>'+
+      '<a class="btn small" href="'+esc(face)+'" target="_blank" rel="noopener">👍 Facebook</a>'+
+      '<a class="btn small" href="'+esc(xis)+'" target="_blank" rel="noopener">𝕏 Postar</a>'+
       '<button type="button" class="btn small" data-copy="'+esc(p.id)+'">🔗 Copiar link</button>';
   }
   /* ---------- voz realista gratuita (Worker nossas-ia /api/voz) ----------
@@ -1955,9 +2033,59 @@
   function ehAdminVideo(){ return !sbOk() || logado(); }
   function videoButtons(p){
     var h = '<button type="button" class="btn small btn-video" data-video="'+esc(p.id)+'" title="Vídeo narrado criado com o conteúdo deste artigo">🎬 Vídeo do artigo</button>';
-    if(ehAdminVideo())
-      h += '<button type="button" class="btn small" data-video-dl="'+esc(p.id)+'">⬇ Baixar vídeo</button>';
+    /* baixar e enviar às redes: SOMENTE administrador; visitante não vê */
+    if(ehAdminVideo()){
+      h += '<button type="button" class="btn small btn-video-admin" data-video-dl="'+esc(p.id)+'" title="Administrador: gerar e baixar o vídeo deste artigo">⬇ Baixar vídeo</button>';
+      h += '<button type="button" class="btn small btn-video-admin" data-video-send="instagram" data-video-post="'+esc(p.id)+'" title="Administrador: gerar/baixar o vídeo, copiar título e descrição e abrir o Instagram">📸 Enviar p/ Instagram</button>';
+      h += '<button type="button" class="btn small btn-video-admin" data-video-send="facebook" data-video-post="'+esc(p.id)+'" title="Administrador: gerar/baixar o vídeo, copiar título e descrição e abrir o Facebook">👍 Enviar p/ Facebook</button>';
+      h += '<button type="button" class="btn small btn-video-admin" data-video-send="youtube" data-video-post="'+esc(p.id)+'" title="Administrador: gerar/baixar o vídeo, copiar título e descrição e abrir o envio do YouTube">▶ Enviar p/ YouTube</button>';
+    }
     return h;
+  }
+  /* ----- enviar o vídeo às redes (SOMENTE administrador) -----
+     O navegador não posta direto no Instagram/Facebook/YouTube sem
+     login e API da conta. Fluxo honesto: gera e baixa o vídeo (WebM),
+     copia título + descrição prontos e abre a tela oficial da rede
+     para o administrador selecionar o arquivo baixado e colar o texto. */
+  var VIDEO_REDES = {
+    instagram:{ nome:"Instagram", url:"https://www.instagram.com/",
+      dica:"toque em + (Criar), selecione o vídeo baixado e cole a descrição" },
+    facebook:{ nome:"Facebook", url:"https://www.facebook.com/",
+      dica:"crie uma publicação, adicione o vídeo baixado e cole o texto" },
+    youtube:{ nome:"YouTube", url:"https://www.youtube.com/upload",
+      dica:"selecione o vídeo baixado e cole o título (1ª linha) e a descrição" }
+  };
+  function textoVideoSocial(p){
+    var c = catById(p.category);
+    var tag = "#" + c.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "");
+    return p.title + "\n\n" + excerpt(p) + "\n\n" +
+      "Leia a postagem completa em " + state.settings.name + ": " + postUrl(p) + "\n\n" +
+      "#NossasNovidades " + tag;
+  }
+  function enviarVideoRede(rede, id){
+    if(!ehAdminVideo()){ toast("Enviar o vídeo às redes é só para o administrador. 🔐"); return; }
+    var info = VIDEO_REDES[rede];
+    var p = null; state.posts.forEach(function(x){ if(x.id === id) p = x; });
+    if(!info || !p) return;
+    /* abre a rede já no clique (evita bloqueio de pop-up); o vídeo é
+       gerado/baixado em seguida e o texto fica copiado para colar */
+    var janela = window.open(info.url, "_blank");
+    if(janela){ try{ janela.opener = null; }catch(e){} }
+    var texto = textoVideoSocial(p);
+    var copiou = (navigator.clipboard && navigator.clipboard.writeText)
+      ? navigator.clipboard.writeText(texto)
+      : Promise.reject(new Error("sem área de transferência"));
+    downloadVideo(p.id);
+    var destino = janela
+      ? "Abrindo o " + info.nome + ": " + info.dica + ". 🎬"
+      : "O navegador bloqueou a nova aba. Abra " + info.url + " e " + info.dica + ". 🎬";
+    copiou.then(function(){
+      var msg = "Título e descrição copiados! 📋 " + destino;
+      if(!$("video-overlay").hidden) vidStatus(msg); else toast(msg);
+    }, function(){
+      var msg = "Não consegui copiar o texto automaticamente. " + destino;
+      if(!$("video-overlay").hidden) vidStatus(msg); else toast(msg);
+    });
   }
   function videoScenes(p){
     var c = catById(p.category);
@@ -2108,6 +2236,7 @@
     $("video-prev").disabled = vid.idx === 0;
     $("video-next").disabled = vid.idx >= vid.cenas.length - 1;
     $("video-download").hidden = !ehAdminVideo();
+    $("video-admin-actions").hidden = !ehAdminVideo();
     musBotao();
   }
   function vidStatus(msg){ $("video-status").textContent = msg || ""; }
@@ -2673,7 +2802,10 @@
     if(!p || p.status!=="publicado") return "";
     var produto = produtoSugerido(p);
     var linkPost = linkShopeeOk(p.extra && p.extra.shopee);
-    var linkRegra = linkShopeeOk(PRODUTO_LINK[produto]);
+    var cadastrado = (!linkPost && p.category!=="vendas") ? produtoCadastradoPara(p) : null;
+    if(cadastrado) produto = cadastrado.title;
+    var linkRegra = cadastrado ? linkShopeeOk(cadastrado.extra && cadastrado.extra.shopee)
+                               : linkShopeeOk(PRODUTO_LINK[produto]);
     var linkGeral = linkShopeeOk(state.settings.shopeeAfiliado);
     var destino, texto;
     if(linkPost){ destino = linkPost; texto = "Ver na Shopee"; }
@@ -2703,6 +2835,158 @@
     });
     el.innerHTML = "🛍️ <strong>Sugestão automática para este artigo: "+esc(produto)+
       "</strong> — já vem com seu link de afiliado gerando comissão. Cole um link acima só se quiser trocar por outro produto específico.";
+  }
+
+
+  /* ===== Produtos de afiliado cadastrados + projetos (2026-12-14) =====
+     Produto cadastrado vira postagem em Vendas e Ganhos (extra.produtoAfiliado)
+     e entra na sugestão dos artigos pelas palavras-chave. Sem duplicar:
+     a chave é origem "afiliado:<link>" / "projeto:<slug>". */
+  var PRODUTOS_INICIAIS = [
+    ["Frigideira antiaderente","R$ 69,99","https://s.shopee.com.br/7KzJRlES9r","Para fritar ovo, tapioca e panqueca sem grudar.","ovo,frito,frigideira,tapioca,panqueca,peixe"],
+    ["Forma de bolo antiaderente","R$ 18,69","https://s.shopee.com.br/115Fu8TMRH","Para bolo, pizza, pão e pudim saírem inteiros da forma.","bolo,forma,forno,pizza,pao,pudim"],
+    ["Panela grande para massas (espagueteira 6L)","R$ 105,80","https://s.shopee.com.br/70MT3BaqPi","Espagueteira grande para macarrão da família toda.","macarrao,massa,espaguete,sopa,caldo"],
+    ["Panela de arroz elétrica","R$ 57,98","https://s.shopee.com.br/8KrqderV4o","Arroz soltinho sem ficar vigiando o fogão.","arroz"],
+    ["Panela de pressão 4,5L","R$ 63,49","https://s.shopee.com.br/4LLhsKNmlB","Feijão e carnes cozinhando bem mais rápido.","feijao,pressao,lentilha,mandioca"],
+    ["Cafeteira elétrica Mondial","R$ 94,63","https://s.shopee.com.br/80F0F5II6t","Café passado na hora, todo dia.","cafe,cha,chaleira"],
+    ["Liquidificador Mondial","R$ 112,99","https://s.shopee.com.br/70MT3GUYuw","Sucos, vitaminas e molhos em segundos.","suco,vitamina,smoothie,fruta,liquidificador"],
+    ["Kit de potes herméticos de vidro e bambu","R$ 44,51","https://s.shopee.com.br/AAJUp6ZdIf","Marmita e salada organizadas na geladeira.","salada,marmita,pote,potes,conserva,sobremesa"],
+    ["Kit churrasco","R$ 45,90","https://s.shopee.com.br/LpZ731nOD","Utensílios para o churrasco do fim de semana.","churrasco,carne,costela,picanha,espetinho"],
+    ["Air fryer 5L","R$ 269,99","https://s.shopee.com.br/qlphyz92A","Frango, batata e pastel crocantes com pouco óleo.","frango,pastel,batata frita,air fryer,pipoca,sanduiche"],
+    ["Kit de utensílios de cozinha","R$ 39,99","https://s.shopee.com.br/3LTAgayVIH","O básico que toda cozinha usa todo dia.","utensilios,cozinha,legume,verdura,tempero,confeitaria,brigadeiro,doce"],
+    ["Livro de romance — Os Bridgertons 1","R$ 59,17","https://s.shopee.com.br/4B2Hg8hjDN","Romance de época para quem ama história de amor.","amor,romance,coracao,namoro,casamento"],
+    ["Livro de terror — Frankenstein","R$ 39,90","https://s.shopee.com.br/9AQxdLFUSF","O clássico do terror para ler de luz acesa.","terror,horror,fantasma,medo,bruxa,vampiro"],
+    ["Livro infantil musical","R$ 41,95","https://s.shopee.com.br/4Vf84mNz48","História com música para as crianças.","crianca,infantil,fabula,princesa,principe"],
+    ["Livro de aventura — As Aventuras de Mike","R$ 44,95","https://s.shopee.com.br/115FuMfNB3","Aventura divertida para jovens leitores.","aventura,tesouro,pirata,viagem"],
+    ["Livro de histórias e contos","R$ 22,90","https://s.shopee.com.br/9AQxdO4zx6","Contos para acompanhar qualquer leitura.","historia,conto,suspense,misterio,ficcao,poesia,biografia,fe,livro"],
+    ["Suporte veicular para celular","R$ 40,90","https://s.shopee.com.br/5fr5Sy97PW","Celular firme no painel para usar o GPS dirigindo.","gps,rota,mapa,entrega,entregador,carro,veicular"],
+    ["Capinha e película para celular","R$ 16,79","https://s.shopee.com.br/8fUh2Uxdd4","Proteção para o celular do dia a dia.","celular,capinha,pelicula,app,aplicativo,fone,mouse,teclado,roteador"],
+    ["Carregador portátil (power bank)","R$ 28,99","https://s.shopee.com.br/A004cz90ei","Bateria reserva para não ficar sem celular na rua.","bateria,carregador,power bank,energia"],
+    ["Tripé para celular","R$ 89,90","https://s.shopee.com.br/8KrqdwFQoE","Para gravar vídeos e fotos sem tremer.","video,youtube,gravacao,camera,foto,tripe"]
+  ];
+  function produtoCadastradoPara(post){
+    var texto = semAcento(post.title+" "+((post.tags||[]).join(" "))+" "+post.body);
+    var achado = null;
+    state.posts.forEach(function(x){
+      if(achado || x.category!=="vendas" || x.status!=="publicado") return;
+      if(!x.extra || !x.extra.produtoAfiliado || !linkShopeeOk(x.extra.shopee)) return;
+      var palavras = String(x.extra.palavras||"").split(",");
+      for(var i=0;i<palavras.length;i++){
+        var kw = semAcento(palavras[i].trim());
+        if(kw && texto.indexOf(kw)>=0){ achado = x; break; }
+      }
+    });
+    return achado;
+  }
+  function corpoProduto(nome, preco, desc){
+    return "## "+nome+"\n\n"+(desc||"Produto que indicamos aqui no Nossas Novidades.")+
+      (preco ? "\n\n**Preço na Shopee quando indicamos: "+preco+"** (o preço pode mudar — confira no botão abaixo)." : "")+
+      "\n\nToque em **Ver na Shopee** para ver fotos, avaliações e comprar com segurança pelo aplicativo da Shopee."+
+      "\n\n*Transparência: este é um link de afiliado. Se você comprar por ele, ganhamos uma pequena comissão, sem custo extra para você. Obrigado pelo apoio!*";
+  }
+  function upsertPostagem(dados){
+    var existente = null;
+    state.posts.forEach(function(x){ if(x.origem===dados.origem) existente = x; });
+    var agora = Date.now();
+    var p = existente || { id:newId(), date:agora };
+    p.title = dados.title; p.body = dados.body; p.category = dados.category;
+    p.status = "publicado"; p.cover = dados.cover || p.cover || "";
+    p.slug = p.slug || slugify(dados.title);
+    p.tags = dados.tags || []; p.extra = dados.extra || {};
+    p.origem = dados.origem; p.updated = agora;
+    p = cleanPost(p);
+    if(existente){
+      var idx = state.posts.indexOf(existente);
+      state.posts[idx] = p;
+    } else state.posts.unshift(p);
+    return sbSalvarPost(p).then(function(ok){ return {post:p, ok:ok, novo:!existente}; });
+  }
+  function criarPostProduto(prod){
+    return upsertPostagem({
+      title: prod.nome, category: "vendas",
+      body: corpoProduto(prod.nome, prod.preco, prod.desc),
+      cover: prod.img || "https://morchemarques.github.io/nossas-novidades/tema-vendas.jpg",
+      tags: ["afiliado","shopee","achadinhos"],
+      extra: { shopee: prod.link, produtoAfiliado: true,
+               preco: prod.preco||"", palavras: prod.palavras||"" },
+      origem: "afiliado:"+prod.link
+    });
+  }
+  function statusEl(id,msg){ var el=$(id); if(el) el.textContent=msg; }
+  function depoisDeCriar(idStatus,msg){
+    statusEl(idStatus,msg); toast(msg);
+    if(typeof renderPosts==="function") renderPosts();
+    if(typeof renderAdminPosts==="function") renderAdminPosts();
+    fillSettings();
+  }
+  function cadastrarProdutoForm(){
+    var nome=$("afil-nome").value.trim(), link=$("afil-link").value.trim();
+    if(!nome){ toast("Dê um nome ao produto."); $("afil-nome").focus(); return; }
+    if(!linkShopeeOk(link)){ toast("Cole seu link de afiliado Shopee completo, começando com https://"); $("afil-link").focus(); return; }
+    statusEl("afil-status","Criando a postagem do produto...");
+    criarPostProduto({ nome:nome, link:link, preco:$("afil-preco").value.trim(),
+      desc:$("afil-desc").value.trim(), img:$("afil-img").value.trim(),
+      palavras:$("afil-palavras").value.trim() }).then(function(r){
+      depoisDeCriar("afil-status", r.ok
+        ? (r.novo?"✅ Produto cadastrado! Postagem criada em Vendas e Ganhos e já entra nas sugestões dos artigos."
+                 :"✅ Produto atualizado em Vendas e Ganhos, sem duplicar.")
+        : "Postagem criada nesta página, mas o banco não confirmou. Confira sua conexão/login e tente de novo.");
+    });
+  }
+  function criarProdutosIniciais(){
+    statusEl("afil-status","Criando as postagens dos 20 produtos...");
+    var i=0, novos=0, atualizados=0, falhas=0;
+    function passo(){
+      if(i>=PRODUTOS_INICIAIS.length){
+        depoisDeCriar("afil-status","✅ Pronto: "+novos+" postagem(ns) nova(s) em Vendas e Ganhos, "+
+          atualizados+" já existia(m) e foi(ram) atualizada(s)"+(falhas?", "+falhas+" sem confirmação do banco":"")+".");
+        return;
+      }
+      var d=PRODUTOS_INICIAIS[i++];
+      criarPostProduto({nome:d[0],preco:d[1],link:d[2],desc:d[3],palavras:d[4]}).then(function(r){
+        if(!r.ok) falhas++; else if(r.novo) novos++; else atualizados++;
+        statusEl("afil-status","Produto "+i+" de "+PRODUTOS_INICIAIS.length+"...");
+        passo();
+      });
+    }
+    passo();
+  }
+  var PROJETOS = [
+    { slug:"rota-direta-gps", titulo:"Rota Direta GPS — roteirizador de entregas",
+      tags:["programas","gps","entregas","roteirizador"],
+      corpo:"## O que é\n\nO **Rota Direta GPS** é o roteirizador de entregas criado pelo Alexandre, entregador de carro, para o trabalho real de rua: carregar o romaneio, ver as paradas no mapa na ordem certa, navegar até cada uma e dar baixa sem se perder entre os pacotes.\n\n## Como funciona\n\n- Carrega a lista do romaneio e monta a rota com lotes, paradas e pacotes.\n- Mostra a rua atual, o sentido das vias e avisa contramão.\n- Escaneia o pacote e lê o endereço da etiqueta pela câmera.\n- Voz de navegação em português, espanhol ou inglês, com animal de companhia opcional.\n- Recados de WhatsApp para os clientes, previsão de término, clima e pausa da rota.\n\n## Para que serve\n\nTerminar a rota mais rápido e com menos erro de rua e de pacote — feito por quem entrega todos os dias.\n\n**Acesse:** https://rotadireta-gps.pages.dev/ (7 dias grátis para testar)." },
+    { slug:"nossas-novidades", titulo:"Nossas Novidades — receitas, histórias e projetos",
+      tags:["programas","blog","receitas","historias"],
+      corpo:"## O que é\n\nO **Nossas Novidades** é esta página: receitas autorais, histórias autorais, nossos programas e vendas e ganhos, tudo em um só lugar.\n\n## Como funciona\n\n- Leia as postagens, ouça em voz alta ou assista ao vídeo criado com o artigo.\n- Pergunte para a assistente de IA da página.\n- Compartilhe pelo WhatsApp e apoie pelo Pix ou comprando pelos nossos links de afiliado.\n\n## Para que serve\n\nGuardar e compartilhar o que criamos — e gerar uma renda extra com conteúdo autoral, tudo grátis para ler." },
+    { slug:"portal-favoritos", titulo:"Portal Favoritos — todos os projetos em um lugar",
+      tags:["programas","portal","projetos"],
+      corpo:"## O que é\n\nO **Portal Favoritos** é a página que reúne os nossos projetos em cartões: Rota Direta GPS, Super Labirinto, Calendário da Horta e Nossas Novidades.\n\n## Como funciona\n\nÉ só abrir e tocar no projeto que você quer usar. Sem instalar nada, direto no navegador do celular ou do computador.\n\n## Para que serve\n\nUm endereço só para achar tudo o que criamos.\n\n**Acesse:** https://morchemarques.github.io/portal-favoritos/" },
+    { slug:"super-labirinto", titulo:"Super Labirinto — jogo de labirinto no navegador",
+      tags:["programas","jogo","labirinto"],
+      corpo:"## O que é\n\nO **Super Labirinto** é um jogo de labirinto com várias fases e pontuação de recorde.\n\n## Como funciona\n\nJogue direto no navegador, sem instalar nada: atravesse o labirinto, avance de fase e tente bater seu recorde.\n\n## Para que serve\n\nDiversão rápida no celular, para qualquer idade.\n\n**Jogue pelo Portal Favoritos:** https://morchemarques.github.io/portal-favoritos/" },
+    { slug:"calendario-da-horta", titulo:"Calendário da Horta — planejador de plantios",
+      tags:["programas","horta","plantio"],
+      corpo:"## O que é\n\nO **Calendário da Horta** é um planejador da horta: agende plantios, receba lembretes de rega e adubação e veja o que plantar em cada mês.\n\n## Como funciona\n\nCadastre seus plantios, acompanhe os lembretes e faça backup dos seus dados para não perder nada.\n\n## Para que serve\n\nCuidar da horta no tempo certo, sem esquecer rega nem adubação.\n\n**Abra pelo Portal Favoritos:** https://morchemarques.github.io/portal-favoritos/" }
+  ];
+  function criarPostsProjetos(){
+    statusEl("prog-status","Criando as postagens dos projetos...");
+    var i=0, novos=0, atualizados=0, falhas=0;
+    function passo(){
+      if(i>=PROJETOS.length){
+        depoisDeCriar("prog-status","✅ Pronto: "+novos+" postagem(ns) nova(s) em Nossos Programas, "+
+          atualizados+" já existia(m) e foi(ram) atualizada(s)"+(falhas?", "+falhas+" sem confirmação do banco":"")+".");
+        return;
+      }
+      var d=PROJETOS[i++];
+      upsertPostagem({ title:d.titulo, category:"programas", body:d.corpo,
+        cover:"https://morchemarques.github.io/nossas-novidades/tema-programas.jpg",
+        tags:d.tags, extra:{}, origem:"projeto:"+d.slug }).then(function(r){
+        if(!r.ok) falhas++; else if(r.novo) novos++; else atualizados++;
+        statusEl("prog-status","Projeto "+i+" de "+PROJETOS.length+"...");
+        passo();
+      });
+    }
+    passo();
   }
 
   function renderChrome(){
@@ -3170,7 +3454,7 @@
     hide("#blog-layout",false); hide("#reading-wrap",true);
     hide("#confirm-overlay",true); hide("#toast",true); hide("#ia-box",true);
     hide("#audio-bar",true); hide("#back-top",true); hide("#video-overlay",true);
-    ["#posts-list","#section-cards","#catnav","#label-list","#recent-list","#admin-posts","#stats","#acessos-stats","#acessos-lista","#cat-bars","#cat-admin","#reading","#more-posts"]
+    ["#posts-list","#section-cards","#catnav","#label-list","#recent-list","#admin-posts","#stats","#acessos-stats","#acessos-lista","#afil-status","#prog-status","#cat-bars","#cat-admin","#reading","#more-posts"]
       .forEach(function(sel){ var el=clone.querySelector(sel); if(el) el.innerHTML=""; });
     clone.querySelectorAll("input,textarea").forEach(function(el){
       if(el.type!=="checkbox") el.removeAttribute("value");
@@ -3253,20 +3537,18 @@
   document.addEventListener("click",function(ev){
     if(!ev.target.closest(".post-menu"))
       document.querySelectorAll(".post-menu[open]").forEach(function(d){ d.removeAttribute("open"); });
-    var t=ev.target.closest("[data-cat],[data-open],[data-edit],[data-del],[data-toggle],[data-new],[data-admin],[data-clear-search],[data-listen],[data-copy],[data-video],[data-video-dl]");
+    var t=ev.target.closest("[data-cat],[data-open],[data-edit],[data-del],[data-toggle],[data-new],[data-admin],[data-clear-search],[data-listen],[data-copy],[data-share],[data-video],[data-video-dl],[data-video-send]");
     if(!t) return;
-    if(t.hasAttribute("data-video")) openVideo(t.getAttribute("data-video"));
+    if(t.hasAttribute("data-video-send"))
+      enviarVideoRede(t.getAttribute("data-video-send"),
+                      t.getAttribute("data-video-post") || (vid.post && vid.post.id));
+    else if(t.hasAttribute("data-video")) openVideo(t.getAttribute("data-video"));
     else if(t.hasAttribute("data-video-dl")) downloadVideo(t.getAttribute("data-video-dl"));
+    else if(t.hasAttribute("data-share")) compartilharPost(t.getAttribute("data-share"));
     else if(t.hasAttribute("data-listen")) listenPost(t.getAttribute("data-listen"));
     else if(t.hasAttribute("data-copy")){
       var cp=null; state.posts.forEach(function(x){ if(x.id===t.getAttribute("data-copy")) cp=x; });
-      if(cp){
-        var link=postUrl(cp);
-        if(navigator.clipboard && navigator.clipboard.writeText)
-          navigator.clipboard.writeText(link).then(function(){ toast("Link copiado! 🔗"); },
-            function(){ toast(link); });
-        else toast(link);
-      }
+      if(cp) copiarTexto(postUrl(cp), "Link copiado! 🔗");
     }
     else if(t.hasAttribute("data-cat")) goCat(t.getAttribute("data-cat"));
     else if(t.hasAttribute("data-open")) openPost(t.getAttribute("data-open"));
@@ -3463,6 +3745,9 @@
       blog_shopee_texto:state.settings.shopeeTexto},
       "Ganhos salvos no banco!");
   });
+  if($("afil-cadastrar")) $("afil-cadastrar").addEventListener("click",cadastrarProdutoForm);
+  if($("afil-iniciais")) $("afil-iniciais").addEventListener("click",criarProdutosIniciais);
+  if($("prog-criar")) $("prog-criar").addEventListener("click",criarPostsProjetos);
   $("tema-cores").addEventListener("click",function(ev){
     var b=ev.target.closest("[data-tema-cor]"); if(!b) return;
     state.settings.temaCor=b.getAttribute("data-tema-cor");
