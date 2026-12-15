@@ -485,10 +485,9 @@
   .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:36px;align-items:center}
   @media (max-width:860px){ .hero{grid-template-columns:1fr} .masthead .wrap{padding:36px 16px 34px} }
   .kicker{letter-spacing:.22em;text-transform:uppercase;font-size:.78rem;font-weight:800;color:var(--accent);margin:0 0 12px}
-  .hero .logo{display:block}
-  .hero .logo .logo-name{font-size:clamp(2.5rem,6.5vw,4.1rem);color:#1d4630;text-shadow:none;line-height:1.05}
-  @media (prefers-color-scheme: dark){ .hero .logo .logo-name{color:#dff0da} }
-  .hero .logo .logo-sub{color:var(--accent)}
+    .hero-intro .logo-name{color:#1d4630;text-shadow:none}
+  @media (prefers-color-scheme: dark){ .hero-intro .logo-name{color:#dff0da} }
+  .hero-intro .logo-sub{color:var(--accent)}
   .masthead p#blog-tagline{color:var(--muted);margin:16px 0 0;max-width:520px;font-size:1.08rem}
   .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
   .btn-hero{background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;
@@ -744,8 +743,10 @@
   .install-steps{margin:10px 0 0;padding-left:22px}
   .install-steps li{margin:6px 0}
   /* ===== Gatinho na casinha, antes do título ===== */
-  .hero .logo{display:flex;align-items:center;gap:10px}
-  .hero .logo .logo-name{min-width:0}
+  .hero-intro{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
+  .hero-intro-texto{min-width:0}
+  .hero-intro .logo-name{font-size:clamp(1.8rem,5.2vw,3.4rem);line-height:1.02;overflow-wrap:break-word;max-width:100%}
+  .hero-intro .kicker{margin-top:6px}
   .nn-gato{position:relative;flex:none;width:118px;margin:0;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:3;display:flex;flex-direction:column;align-items:center}
   .nn-gato:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:16px}
   .nn-gato svg{width:118px;height:104px;display:block;overflow:visible;filter:drop-shadow(0 4px 8px rgba(29,70,48,.25))}
@@ -795,14 +796,45 @@
   @keyframes nnCoracao{0%{transform:translateY(6px) scale(.6);opacity:0}35%{opacity:1}100%{transform:translateY(-14px) scale(1.1);opacity:0}}
   .nn-gato.g-ronrona svg{animation:nnRonrona .16s ease-in-out 14}
   @keyframes nnRonrona{0%,100%{transform:translateX(0)}50%{transform:translateX(.7px)}}
+  /* bichinhos visitantes da casinha */
+  .nn-gato .g-bichinho{opacity:0;transition:opacity .35s ease;pointer-events:none}
+  .nn-gato.g-visita-abelha .g-abelhinha,.nn-gato.g-visita-joaninha .g-joaninha,
+  .nn-gato.g-visita-passarinho .g-passarinho,.nn-gato.g-visita-ratinho .g-ratinho,
+  .nn-gato.g-visita-peixinho .g-peixinho{opacity:1}
+  .nn-gato .g-abelhinha{transform-origin:16px 30px}
+  .nn-gato.g-visita-abelha .g-abelhinha{animation:nnAbelha 3.2s ease-in-out infinite}
+  @keyframes nnAbelha{0%,100%{transform:translate(0,0)}25%{transform:translate(14px,-9px)}55%{transform:translate(26px,3px)}80%{transform:translate(10px,9px)}}
+  .nn-gato .g-asa{transform-origin:center;animation:nnAsa .14s ease-in-out infinite alternate}
+  @keyframes nnAsa{from{transform:scaleY(.55)}to{transform:scaleY(1.15)}}
+  .nn-gato .g-joaninha{transform-origin:27px 90px}
+  .nn-gato.g-visita-joaninha .g-joaninha{animation:nnJoaninha 3.6s ease-in-out infinite}
+  @keyframes nnJoaninha{0%,100%{transform:translate(0,0) rotate(-4deg)}50%{transform:translate(9px,-6px) rotate(7deg)}}
+  .nn-gato .g-passarinho{transform-origin:98px 18px}
+  .nn-gato.g-visita-passarinho .g-passarinho{animation:nnPassarinho 1.15s ease-in-out infinite}
+  @keyframes nnPassarinho{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-4px) rotate(-5deg)}65%{transform:translateY(0) rotate(4deg)}}
+  .nn-gato .g-nota{opacity:0;font:700 11px Georgia,serif;fill:#0369a1}
+  .nn-gato.g-visita-passarinho .g-nota{animation:nnNota 1.6s ease-out infinite}
+  @keyframes nnNota{0%{transform:translateY(3px);opacity:0}35%{opacity:1}100%{transform:translateY(-9px);opacity:0}}
+  .nn-gato .g-ratinho{transform:translateX(-9px);transition:opacity .35s ease,transform .5s ease}
+  .nn-gato.g-visita-ratinho .g-ratinho{transform:translateX(0);animation:nnRatinho .5s ease-in-out 5 alternate}
+  @keyframes nnRatinho{from{transform:translateX(0)}to{transform:translateX(2.5px)}}
+  .nn-gato .g-peixinho{transform-origin:104px 100px}
+  .nn-gato.g-visita-peixinho .g-peixe-pula{animation:nnPeixe 1.5s ease-in-out infinite}
+  @keyframes nnPeixe{0%,100%{transform:translateY(0) rotate(0)}45%{transform:translateY(-11px) rotate(-16deg)}70%{transform:translateY(-4px) rotate(10deg)}}
+  .nn-gato.g-visita-peixinho .g-gotinha{animation:nnGotinha 1.5s ease-out infinite}
+  @keyframes nnGotinha{0%,55%{transform:translateY(0);opacity:0}70%{opacity:1}100%{transform:translateY(-7px);opacity:0}}
   @media (max-width:640px){
-    .nn-gato{width:88px}
-    .nn-gato svg{width:88px;height:78px}
-    .nn-gato-balao{max-width:88px;font-size:.66rem;min-height:2.4em}
-    .hero .logo{gap:4px}
+    .hero-intro{gap:8px}
+    .hero-intro .logo-name{font-size:clamp(1.65rem,8.2vw,2.3rem)}
+    .hero-intro .logo-sub{font-size:.64rem;letter-spacing:.07em;line-height:1.45}
+    .hero-intro .kicker{font-size:.64rem;letter-spacing:.13em;margin:2px 0 8px}
+    .masthead p#blog-tagline{font-size:.96rem;margin-top:10px}
+    .nn-gato{width:82px}
+    .nn-gato svg{width:82px;height:73px}
+    .nn-gato-balao{max-width:82px;font-size:.64rem;min-height:2.4em}
   }
   @media (prefers-reduced-motion: reduce){
-    .nn-gato .g-corpo,.nn-gato .g-rabo,.nn-gato.g-caca .g-borboleta,.nn-gato.g-dorme .g-zzz,.nn-gato.g-ama .g-coracao,.nn-gato.g-ronrona svg,.nn-gato.g-rola .g-inteiro,.nn-gato.g-caca .g-inteiro{animation:none!important}
+    .nn-gato .g-corpo,.nn-gato .g-rabo,.nn-gato.g-caca .g-borboleta,.nn-gato.g-dorme .g-zzz,.nn-gato.g-ama .g-coracao,.nn-gato.g-ronrona svg,.nn-gato.g-rola .g-inteiro,.nn-gato.g-caca .g-inteiro,.nn-gato .g-bichinho,.nn-gato .g-asa,.nn-gato .g-nota,.nn-gato .g-peixe-pula,.nn-gato .g-gotinha{animation:none!important}
     .nn-gato *{transition:none!important}
   }
 
@@ -816,7 +848,7 @@
   .post,.sec-card,.album-card,.panel-art,.benefit{transition:transform .25s ease,box-shadow .25s ease}
   .nn-reveal{opacity:0;transform:translateY(18px)}
   .nn-reveal.nn-in{opacity:1;transform:none;transition:opacity .55s ease,transform .55s ease}
-  .hero .logo,.hero #blog-tagline,.hero-actions,.hero-cats{animation:nnSobe .7s ease both}
+  .hero-intro,.hero #blog-tagline,.hero-actions,.hero-cats{animation:nnSobe .7s ease both}
   .hero #blog-tagline{animation-delay:.08s}.hero-actions{animation-delay:.16s}.hero-cats{animation-delay:.24s}
   @keyframes nnSobe{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
   #nn-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
@@ -831,7 +863,7 @@
   @media (prefers-reduced-motion: reduce){
     .btn,.tbtn,.btn-hero,.hero-cats button,.post,.sec-card,.album-card,.panel-art,.benefit{transition:none!important}
     .btn:hover,.tbtn:hover,.btn-hero:hover,.post:hover,.sec-card:hover{transform:none!important}
-    .hero .logo,.hero #blog-tagline,.hero-actions,.hero-cats{animation:none!important}
+    .hero-intro,.hero #blog-tagline,.hero-actions,.hero-cats{animation:none!important}
     .nn-reveal{opacity:1;transform:none}
     #nn-fx{display:none}
   }
@@ -863,8 +895,7 @@
   <div class="wrap">
     <div class="hero">
       <div>
-        <p class="kicker">Receitas · Histórias · Programas · Vendas</p>
-        <div class="logo">
+        <div class="hero-intro">
           <button type="button" class="nn-gato" id="nn-gato" aria-label="Gatinho na casinha, mascote do Nossas Novidades. Toque para ele reagir.">
             <svg viewBox="0 0 124 110" aria-hidden="true" focusable="false">
               <g class="g-borboleta"><ellipse cx="100" cy="26" rx="6" ry="4" fill="#f57c00" transform="rotate(-30 100 26)"/><ellipse cx="110" cy="26" rx="6" ry="4" fill="#7e22ce" transform="rotate(30 110 26)"/><rect x="104" y="22" width="2.4" height="10" rx="1.2" fill="#263238"/></g>
@@ -911,12 +942,58 @@
                 <path d="M40 74l11 2M41 80l10-1M84 74l-11 2M83 80l-10-1" stroke="#cfd8dc" stroke-width="1.5" stroke-linecap="round"/>
                 <g class="g-patinha"><ellipse cx="82" cy="98" rx="7.5" ry="5.5" fill="#455a64"/><path d="M78 95v4M82 94v5M86 95v4" stroke="#263238" stroke-width="1.4" stroke-linecap="round"/></g>
               </g>
+              <!-- bichinhos visitantes -->
+              <g class="g-bichinho g-passarinho">
+                <ellipse cx="98" cy="18" rx="8" ry="6" fill="#38bdf8"/>
+                <circle cx="104" cy="13" r="4.6" fill="#7dd3fc"/>
+                <path d="M108 13l6 1.6-6 2.4Z" fill="#f59e0b"/>
+                <circle cx="105" cy="12" r="1.1" fill="#111827"/>
+                <path d="M93 16q-7-4-10 1 6 3 10 1Z" fill="#0284c7"/>
+                <path d="M96 24v4M101 24v4" stroke="#b45309" stroke-width="1.4" stroke-linecap="round"/>
+                <text class="g-nota" x="110" y="8">♪</text>
+              </g>
+              <g class="g-bichinho g-abelhinha">
+                <ellipse class="g-asa" cx="13" cy="24" rx="5" ry="3" fill="#e0f2fe" opacity=".9"/>
+                <ellipse class="g-asa" cx="20" cy="24" rx="5" ry="3" fill="#e0f2fe" opacity=".9"/>
+                <ellipse cx="16" cy="31" rx="7" ry="5.4" fill="#facc15"/>
+                <path d="M13 26.5v9M18 26v10" stroke="#263238" stroke-width="2.6"/>
+                <circle cx="22" cy="29" r="1.1" fill="#111827"/>
+              </g>
+              <g class="g-bichinho g-joaninha">
+                <path d="M20 96q2-8 7-10" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <circle cx="27" cy="90" r="6" fill="#dc2626"/>
+                <path d="M27 84v12" stroke="#111827" stroke-width="1.6"/>
+                <circle cx="24" cy="88" r="1.3" fill="#111827"/><circle cx="30" cy="92" r="1.3" fill="#111827"/><circle cx="30" cy="87" r="1.1" fill="#111827"/>
+                <circle cx="27" cy="83" r="2.6" fill="#111827"/>
+              </g>
+              <g class="g-bichinho g-ratinho">
+                <path d="M4 101q-4 3-2 6" stroke="#f9a8d4" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <ellipse cx="13" cy="99" rx="9" ry="6" fill="#9ca3af"/>
+                <circle cx="8" cy="93" r="3.6" fill="#9ca3af"/><circle cx="8" cy="93" r="1.8" fill="#fbcfe8"/>
+                <circle cx="20" cy="97" r="1.3" fill="#111827"/>
+                <circle cx="22.5" cy="100" r="1.4" fill="#ec407a"/>
+                <path d="M20 102l6 1M20 100l6-1" stroke="#e5e7eb" stroke-width="1"/>
+              </g>
+              <g class="g-bichinho g-peixinho">
+                <path d="M92 99h24l-3.5 9a5 5 0 0 1-4.6 3h-7.8a5 5 0 0 1-4.6-3Z" fill="#bae6fd" opacity=".75" stroke="#38bdf8"/>
+                <ellipse cx="104" cy="99" rx="12" ry="2.4" fill="#7dd3fc"/>
+                <g class="g-peixe-pula">
+                  <path d="M98 97q6-6 12 0-6 5-12 0Z" fill="#fb923c"/>
+                  <path d="M98 97l-5-4v8Z" fill="#ea580c"/>
+                  <circle cx="107" cy="96" r="1.1" fill="#111827"/>
+                </g>
+                <circle class="g-gotinha" cx="98" cy="94" r="1.6" fill="#38bdf8"/>
+                <circle class="g-gotinha" cx="111" cy="93" r="1.3" fill="#38bdf8"/>
+              </g>
             </svg>
             <span class="nn-gato-balao" id="nn-gato-balao" aria-live="polite"></span>
           </button>
-          <h1 id="blog-title" class="logo-name">Nossas Novidades<span class="logo-sub">Receitas · Histórias · Programas · Vendas</span></h1>
+          <div class="hero-intro-texto">
+            <p class="kicker">Receitas · Histórias · Programas · Vendas</p>
+            <h1 id="blog-title" class="logo-name">Nossas Novidades<span class="logo-sub">Receitas · Histórias · Programas · Vendas</span></h1>
+            <p id="blog-tagline"></p>
+          </div>
         </div>
-        <p id="blog-tagline"></p>
         <div class="hero-actions">
           <button type="button" class="btn-hero" id="hero-posts">Ver postagens →</button>
           <button type="button" class="btn-hero" id="hero-install">📲 Instalar aplicativo</button>
@@ -4417,6 +4494,11 @@
     function(){ classe("g-entra",2400); sussurra("vou só espiar da casinha…"); },
     function(){ classe("g-espreguica",2200); sussurra("espreguiça… que preguiça boa."); },
     function(){ classe("g-rola",1750); sussurra("rola, rola… barriguinha para cima!"); },
+    function(){ classe("g-visita-abelha",4600); classe("g-dilata",4600); olhar(0,0); sussurra("psiu… uma abelhinha trabalhando!"); },
+    function(){ classe("g-visita-joaninha",4600); olhar(0,innerHeight); sussurra("olha… uma joaninha de sorte!"); },
+    function(){ classe("g-visita-passarinho",4600); olhar(innerWidth,0); sussurra("ouviu? o passarinho cantou no telhado."); },
+    function(){ classe("g-visita-ratinho",4200); classe("g-caca",2600); olhar(0,innerHeight); sussurra("psiu… um ratinho espiando. só olhar, tá?"); },
+    function(){ classe("g-visita-peixinho",4600); olhar(innerWidth,innerHeight); sussurra("plim! o peixinho pulou no potinho."); },
     function(){ sussurra(frases[fraseIdx++%frases.length],3800); },
     function(){
       ocupado=true; classe("g-dorme",5200); sussurra("zzz… me acorda com um toque?",3000);
