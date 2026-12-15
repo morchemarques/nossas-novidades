@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://morchemarques.github.io/nossas-novidades/sitemap.xml
