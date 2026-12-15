@@ -1735,7 +1735,8 @@
   /* Grava uma postagem no banco. Resolve true/false; nunca rejeita.
      Se o banco recusar, a postagem continua nesta página (e no backup). */
   function sbSalvarPost(p){
-    if(!sbOk() || !logado()) return Promise.resolve(false);
+    if(!sbOk()){ p._erroDb = "banco não configurado"; return Promise.resolve(false); }
+    if(!logado()){ p._erroDb = "sem login de administrador (entre no painel e tente de novo)"; return Promise.resolve(false); }
     var capaPronta = (p.cover && p.cover.indexOf("data:image/") === 0)
       ? enviarCapa(p.cover)
           .then(function(url){ p.cover = url; return url; })
@@ -3154,9 +3155,15 @@
       "\n\nToque em **Ver na Shopee** para ver fotos, avaliações e comprar com segurança pelo aplicativo da Shopee."+
       "\n\n*Transparência: este é um link de afiliado. Se você comprar por ele, ganhamos uma pequena comissão, sem custo extra para você. Obrigado pelo apoio!*";
   }
+  function garantirSessao(){
+    if(!logado()) return Promise.resolve(false);
+    return sbFetch("/auth/v1/user").then(function(r){ return r.ok; })
+      .catch(function(){ return false; });
+  }
   function upsertPostagem(dados){
     var existente = null;
     state.posts.forEach(function(x){ if(x.origem===dados.origem) existente = x; });
+    var copiaAnterior = existente ? JSON.parse(JSON.stringify(existente)) : null;
     var agora = Date.now();
     var p = existente || { id:newId(), date:agora };
     p.title = dados.title; p.body = dados.body; p.category = dados.category;
@@ -3169,7 +3176,36 @@
       var idx = state.posts.indexOf(existente);
       state.posts[idx] = p;
     } else state.posts.unshift(p);
-    return sbSalvarPost(p).then(function(ok){ return {post:p, ok:ok, novo:!existente}; });
+    function desfazer(erro){
+      /* Sem confirmação do banco, nada de postagem fantasma só nesta tela:
+         remove a nova (ou restaura a anterior) para a contagem não mentir. */
+      var i = state.posts.indexOf(p);
+      if(copiaAnterior){ if(i>=0) state.posts[i] = copiaAnterior; }
+      else if(i>=0) state.posts.splice(i,1);
+      return {post:p, ok:false, novo:!existente, erro:erro || p._erroDb || "banco não confirmou"};
+    }
+    return garantirSessao().then(function(sessOk){
+      if(!sessOk) return desfazer("sem login válido de administrador — saia, entre de novo no painel e toque no botão outra vez");
+      /* Já existe no banco (mesma origem)? Atualiza em vez de duplicar,
+         mesmo se esta tela não tinha a postagem carregada. */
+      return sbFetch("/rest/v1/posts?select=id,slug&origem=eq." + encodeURIComponent(dados.origem) + "&limit=1")
+        .then(function(r){ return r.ok ? r.json() : []; })
+        .catch(function(){ return []; })
+        .then(function(rows){
+          if(rows && rows[0] && rows[0].id){ p.id = rows[0].id; if(rows[0].slug) p.slug = rows[0].slug; }
+          return sbSalvarPost(p).then(function(ok){
+            if(!ok) return desfazer();
+            /* Confirma de verdade no banco antes de dizer que criou. */
+            return sbFetch("/rest/v1/posts?select=id&origem=eq." + encodeURIComponent(dados.origem) + "&limit=1")
+              .then(function(r){ return r.ok ? r.json() : []; })
+              .then(function(conf){
+                if(conf && conf[0]) return {post:p, ok:true, novo:!existente && !rows.length};
+                return desfazer("o banco não devolveu a postagem gravada");
+              })
+              .catch(function(){ return desfazer("não consegui confirmar a gravação no banco"); });
+          });
+        });
+    });
   }
   function criarPostProduto(prod){
     return upsertPostagem({
@@ -3200,21 +3236,21 @@
       depoisDeCriar("afil-status", r.ok
         ? (r.novo?"✅ Produto cadastrado! Postagem criada em Vendas e Ganhos e já entra nas sugestões dos artigos."
                  :"✅ Produto atualizado em Vendas e Ganhos, sem duplicar.")
-        : "Postagem criada nesta página, mas o banco não confirmou. Confira sua conexão/login e tente de novo.");
+        : "❌ Não entrou no banco: " + (r.erro||"erro desconhecido") + ". Nada foi criado só nesta tela.");
     });
   }
   function criarProdutosIniciais(){
     statusEl("afil-status","Criando as postagens dos 20 produtos...");
-    var i=0, novos=0, atualizados=0, falhas=0;
+    var i=0, novos=0, atualizados=0, falhas=0, ultimoErro="";
     function passo(){
       if(i>=PRODUTOS_INICIAIS.length){
-        depoisDeCriar("afil-status","✅ Pronto: "+novos+" postagem(ns) nova(s) em Vendas e Ganhos, "+
-          atualizados+" já existia(m) e foi(ram) atualizada(s)"+(falhas?", "+falhas+" sem confirmação do banco":"")+".");
+        depoisDeCriar("afil-status",(falhas?"⚠️ ":"✅ ")+"Pronto: "+novos+" postagem(ns) nova(s) em Vendas e Ganhos, "+
+          atualizados+" já existia(m) e foi(ram) atualizada(s)"+(falhas?", "+falhas+" NÃO entraram no banco ("+ultimoErro+")":"")+".");
         return;
       }
       var d=PRODUTOS_INICIAIS[i++];
       criarPostProduto({nome:d[0],preco:d[1],link:d[2],desc:d[3],palavras:d[4]}).then(function(r){
-        if(!r.ok) falhas++; else if(r.novo) novos++; else atualizados++;
+        if(!r.ok){ falhas++; ultimoErro=r.erro||""; } else if(r.novo) novos++; else atualizados++;
         statusEl("afil-status","Produto "+i+" de "+PRODUTOS_INICIAIS.length+"...");
         passo();
       });
@@ -3240,18 +3276,18 @@
   ];
   function criarPostsProjetos(){
     statusEl("prog-status","Criando as postagens dos projetos...");
-    var i=0, novos=0, atualizados=0, falhas=0;
+    var i=0, novos=0, atualizados=0, falhas=0, ultimoErro="";
     function passo(){
       if(i>=PROJETOS.length){
-        depoisDeCriar("prog-status","✅ Pronto: "+novos+" postagem(ns) nova(s) em Nossos Programas, "+
-          atualizados+" já existia(m) e foi(ram) atualizada(s)"+(falhas?", "+falhas+" sem confirmação do banco":"")+".");
+        depoisDeCriar("prog-status",(falhas?"⚠️ ":"✅ ")+"Pronto: "+novos+" postagem(ns) nova(s) em Nossos Programas, "+
+          atualizados+" já existia(m) e foi(ram) atualizada(s)"+(falhas?", "+falhas+" NÃO entraram no banco ("+ultimoErro+")":"")+".");
         return;
       }
       var d=PROJETOS[i++];
       upsertPostagem({ title:d.titulo, category:"programas", body:d.corpo,
         cover:"https://morchemarques.github.io/nossas-novidades/tema-programas.jpg",
         tags:d.tags, extra:{}, origem:"projeto:"+d.slug }).then(function(r){
-        if(!r.ok) falhas++; else if(r.novo) novos++; else atualizados++;
+        if(!r.ok){ falhas++; ultimoErro=r.erro||""; } else if(r.novo) novos++; else atualizados++;
         statusEl("prog-status","Projeto "+i+" de "+PROJETOS.length+"...");
         passo();
       });
