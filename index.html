@@ -14,6 +14,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#263238" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icone-180.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Novidades" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23263238'/%3E%3Ccircle cx='22' cy='22' r='11' fill='%23f57c00'/%3E%3Ccircle cx='42' cy='22' r='11' fill='%237e22ce'/%3E%3Ccircle cx='22' cy='42' r='11' fill='%230369a1'/%3E%3Ccircle cx='42' cy='42' r='11' fill='%2315803d'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ffffff'/%3E%3C/svg%3E" />
 <title>Nossas Novidades</title>
 <meta name="description" content="Receitas autorais, histórias autorais, nossos programas e vendas e ganhos — tudo em um só lugar." />
@@ -289,7 +295,7 @@
     padding:10px 14px;margin:16px 0 0;font-size:.92rem}
   .sb-status{color:var(--muted);font-size:.9rem;width:100%;margin:2px 0 0}
   body.sb-publico [data-edit],body.sb-publico [data-new],body.sb-publico [data-video-dl],
-  body.sb-publico #tb-new,body.sb-publico #tb-download{display:none!important}
+  body.sb-publico #tb-new{display:none!important}
   .login-wrap{max-width:430px;margin:34px auto 54px;padding:0 16px}
   .login-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
     box-shadow:var(--shadow);padding:26px}
@@ -720,6 +726,23 @@
     .blogger-info .ttl{font-size:.96rem}
     .posts-toolbar select{flex:1 1 140px}
   }
+
+  /* ---------- instalar aplicativo + meu álbum ---------- */
+  .btn.fav-on{background:#fff1f2;border-color:#fda4af;color:#be123c;font-weight:700}
+  @media (prefers-color-scheme: dark){ .btn.fav-on{background:#3b1220;border-color:#9f1239;color:#fda4af} }
+  .album-wrap{padding:26px 0 48px}
+  .album-book{background:linear-gradient(90deg,rgba(0,0,0,.07),transparent 4%,transparent 96%,rgba(0,0,0,.07)),var(--surface);
+    border:1px solid var(--line);border-radius:6px 18px 18px 6px;box-shadow:var(--shadow);padding:26px 22px 26px 34px;position:relative}
+  .album-book:before{content:"";position:absolute;left:14px;top:0;bottom:0;width:3px;background:var(--accent);opacity:.55;border-radius:3px}
+  .album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-top:18px}
+  .album-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface2);display:flex;flex-direction:column}
+  .album-card img,.album-card .album-sem-foto{width:100%;height:120px;object-fit:cover;display:block}
+  .album-sem-foto{display:flex;align-items:center;justify-content:center;font-size:2.2rem;background:var(--accent-soft)}
+  .album-card .album-info{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .album-card b{line-height:1.3}
+  .album-card .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+  .install-steps{margin:10px 0 0;padding-left:22px}
+  .install-steps li{margin:6px 0}
 </style>
 </head>
 <body>
@@ -737,9 +760,8 @@
     <button type="button" class="tbtn" id="tb-new">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
       Novo post</button>
-    <button type="button" class="tbtn solid" id="tb-download">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg>
-      Baixar index.html</button>
+    <button type="button" class="tbtn" id="tb-album">📖 Meu álbum <span class="count" id="album-count">0</span></button>
+    <button type="button" class="tbtn solid" id="tb-install">📲 Instalar aplicativo</button>
     <button type="button" class="tbtn" id="tb-logout" hidden>Sair</button>
   </div>
 </div>
@@ -755,6 +777,8 @@
         <p id="blog-tagline"></p>
         <div class="hero-actions">
           <button type="button" class="btn-hero" id="hero-posts">Ver postagens →</button>
+          <button type="button" class="btn-hero" id="hero-install">📲 Instalar aplicativo</button>
+          <button type="button" class="btn-hero" id="hero-album">📖 Meu álbum</button>
         </div>
         <div class="hero-cats">
           <button type="button" data-cat="receitas"><span class="dot receitas"></span>Receitas Autorais</button>
@@ -860,6 +884,15 @@
     </aside>
   </div>
 
+  <div id="album-wrap" class="album-wrap" hidden>
+    <button type="button" class="btn backlink" id="album-back">← Voltar para as postagens</button>
+    <section class="album-book" aria-label="Meu álbum de favoritos">
+      <h2 style="margin:0;font-family:Georgia,serif">📖 Meu álbum</h2>
+      <p style="color:var(--muted);margin:6px 0 0">As postagens que você gostou e quer ver depois, guardadas como um livro <strong>neste navegador</strong> — sem conta e sem enviar nada para servidor. Se trocar de aparelho ou limpar os dados do navegador, o álbum não acompanha.</p>
+      <div id="album-list"></div>
+    </section>
+  </div>
+
   <div id="reading-wrap" hidden>
     <div style="padding-top:24px">
       <button type="button" class="btn backlink" id="back-btn">← Voltar para as postagens</button>
@@ -917,7 +950,7 @@
       <div class="admin-topbar">
         <button type="button" class="admin-burger" id="admin-menu-btn" aria-label="Abrir menu do painel">☰</button>
         <h2 id="admin-title">Postagens</h2>
-        <button type="button" class="btn" id="admin-download">⬇ Baixar index.html</button>
+        <button type="button" class="btn" id="admin-install">📲 Instalar aplicativo</button>
       </div>
 
       <!-- postagens -->
@@ -1005,7 +1038,7 @@
           <button type="button" class="btn" id="ed-cancel">Cancelar</button>
         </div>
         <div class="ia-sug" id="ed-ia-sug" hidden><b>🤖 Sugestão da IA</b><pre id="ed-ia-text"></pre><div class="form-actions"><button type="button" class="btn primary" id="ed-ia-use">Usar no texto</button><button type="button" class="btn" id="ed-ia-add">Adicionar no fim</button><button type="button" class="btn" id="ed-ia-close">Descartar</button></div><p class="hint">Nada muda até você tocar em “Usar no texto” ou “Adicionar no fim”. Confira antes de publicar.</p></div>
-        <p class="hint muted" style="margin-top:14px" id="ed-hint">Depois de publicar, baixe o <strong>index.html</strong> para guardar a página já atualizada com esta postagem.</p>
+        <p class="hint muted" style="margin-top:14px" id="ed-hint">Ao publicar, a postagem é gravada no banco de dados e aparece para todo mundo na hora.</p>
       </section>
 
       <!-- estatísticas -->
@@ -1024,7 +1057,6 @@
         <div class="quick">
           <button type="button" class="btn primary" id="ov-new">✎ Nova postagem</button>
           <button type="button" class="btn" id="ov-posts">Gerenciar postagens</button>
-          <button type="button" class="btn" id="ov-download">⬇ Baixar index.html</button>
         </div>
       </section>
 
@@ -1161,13 +1193,8 @@
         </div>
         <hr style="border:0;border-top:1px solid var(--line);margin:26px 0" />
         <h3>Baixar e backup</h3>
-        <p class="sub">Baixe a página do blog, faça backup das postagens ou restaure um backup.</p>
+        <p class="sub">Faça backup das postagens ou restaure um backup.</p>
         <div class="dl-grid">
-          <div class="dl-card featured">
-            <h4>Arquivo index.html</h4>
-            <p>A página completa do blog em um único arquivo, já com todas as postagens publicadas e rascunhos. É só abrir no navegador ou publicar onde quiser.</p>
-            <button type="button" class="btn primary" id="dl-index">⬇ Baixar index.html</button>
-          </div>
           <div class="dl-card">
             <h4>Backup das postagens</h4>
             <p>Um arquivo com todas as postagens e rascunhos, para guardar e restaurar depois neste painel.</p>
@@ -1181,9 +1208,7 @@
           </div>
         </div>
         <div class="note" id="dl-note">
-          <strong>Como guardar seu trabalho:</strong> as postagens que você escreve ficam nesta página enquanto ela está aberta.
-          Para guardar de vez, clique em <strong>Baixar index.html</strong> — o arquivo baixado já vem com tudo o que você publicou,
-          e você pode continuar escrevendo nele depois.
+          <strong>Como guardar seu trabalho:</strong> com o banco ligado e você conectado, publicar já grava no banco e aparece para todo mundo. O backup das postagens serve como cópia de segurança extra.
         </div>
       </section>
     </div>
@@ -1192,6 +1217,19 @@
 </main>
 
 <footer id="blog-footer"></footer>
+
+<div class="overlay" id="install-overlay" hidden>
+  <div class="modal" role="dialog" aria-labelledby="install-title">
+    <h3 id="install-title">📲 Instalar o Nossas Novidades</h3>
+    <p>Instalando, a página vira um aplicativo no seu celular, com ícone bonito na tela inicial e abertura em tela cheia.</p>
+    <ol class="install-steps">
+      <li><strong>Android (Chrome):</strong> toque nos três pontinhos ⋮ do navegador e em <strong>“Instalar aplicativo”</strong> ou <strong>“Adicionar à tela inicial”</strong>.</li>
+      <li><strong>iPhone (Safari):</strong> toque em Compartilhar e em <strong>“Adicionar à Tela de Início”</strong>.</li>
+      <li><strong>Computador (Chrome/Edge):</strong> clique no ícone de instalar na barra de endereço.</li>
+    </ol>
+    <div class="row"><button type="button" class="btn primary" id="install-close">Entendi</button></div>
+  </div>
+</div>
 
 <div class="overlay" id="confirm-overlay" hidden>
   <div class="modal" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
@@ -1689,7 +1727,7 @@
     $("tb-logout").hidden = !(sbOk() && logado());
     if(!sbOk()){
       notice.hidden = false;
-      notice.textContent = "Modo arquivo: o banco de dados ainda não foi ligado (falta colar a chave no código). As postagens ficam só neste arquivo — baixe o index.html para guardar.";
+      notice.textContent = "Modo arquivo: o banco de dados ainda não foi ligado (falta colar a chave no código). As postagens ficam só nesta cópia da página.";
       if(status) status.textContent = "Sem banco ligado: o painel edita só esta cópia do arquivo.";
     } else if(sbErro){
       notice.hidden = false;
@@ -1705,11 +1743,11 @@
     if(hint) hint.textContent = (sbOk() && logado())
       ? "Ao publicar, a postagem é gravada no banco de dados e aparece para todo mundo na hora."
       : sbOk() ? "Entre no painel para publicar no banco de dados."
-      : "Depois de publicar, baixe o index.html para guardar a página já atualizada com esta postagem.";
+      : "Ligue o banco de dados para publicar para todo mundo.";
     var note = $("dl-note");
     if(note) note.innerHTML = (sbOk() && logado())
-      ? "<strong>Como guardar seu trabalho:</strong> com o banco ligado e você conectado, publicar já grava no banco e aparece para todo mundo. O <strong>Baixar index.html</strong> continua servindo como cópia de segurança da página com as postagens."
-      : "<strong>Como guardar seu trabalho:</strong> as postagens que você escreve ficam nesta página enquanto ela está aberta. Para guardar de vez, clique em <strong>Baixar index.html</strong> — o arquivo baixado já vem com tudo o que você publicou, e você pode continuar escrevendo nele depois.";
+      ? "<strong>Como guardar seu trabalho:</strong> com o banco ligado e você conectado, publicar já grava no banco e aparece para todo mundo. O backup das postagens serve como cópia de segurança extra."
+      : "<strong>Como guardar seu trabalho:</strong> entre no painel para publicar no banco de dados; o backup das postagens serve como cópia de segurança.";
   }
   function showLogin(sec){
     pendenteAdmin = sec || "posts";
@@ -3118,7 +3156,7 @@
         '<p class="excerpt">'+esc(excerpt(p))+'</p>'+
         '<div class="post-foot"><button type="button" class="btn primary small" data-open="'+esc(p.id)+'">Ler mais →</button>'+
         '<button type="button" class="btn small" data-listen="'+esc(p.id)+'">🔊 Ouvir</button>'+
-        videoButtons(p)+
+        videoButtons(p)+favButton(p)+
         shareButtons(p)+
         '<button type="button" class="btn small" data-edit="'+esc(p.id)+'">Editar</button></div></div>'+
         '</article>';
@@ -3159,7 +3197,7 @@
       '<p class="meta">Postado por '+esc(state.settings.author)+' · '+esc(fmtDate(p.date))+' · ⏱ '+readingTime(p)+'</p>'+
       '<div class="post-foot" style="border-top:0;padding-top:0;margin:0 0 6px">'+
       '<button type="button" class="btn primary small" data-listen="'+esc(p.id)+'">🔊 Ouvir postagem</button>'+
-      videoButtons(p)+shareButtons(p)+'</div>'+
+      videoButtons(p)+favButton(p)+shareButtons(p)+'</div>'+
       '<div class="video-artigo-box"><div class="va-icone" aria-hidden="true">🎬</div>' +
       '<div class="va-texto"><b>Vídeo criado com este artigo</b>' +
       '<span>Assista às cenas com narração, música baixinha e o texto da postagem.</span></div>' +
@@ -3168,7 +3206,7 @@
       '<div class="body-text">'+bodyHTML(p.body)+'</div>'+
       produtoBoxHTML(p)+
       '<div class="post-foot"><button type="button" class="btn small" data-listen="'+esc(p.id)+'">🔊 Ouvir postagem</button>'+
-      videoButtons(p)+shareButtons(p)+
+      videoButtons(p)+favButton(p)+shareButtons(p)+
       '<button type="button" class="btn small" data-edit="'+esc(p.id)+'">Editar esta postagem</button></div>';
     var pubsAll = published().filter(function(x){return x.id!==id;});
     var others = pubsAll.filter(function(x){return x.category===p.category;})
@@ -3196,6 +3234,7 @@
     $("blog-layout").hidden = !!reading;
     if($("home-extra")) $("home-extra").hidden = !!reading || !(ui.cat==="todas" && !ui.query);
     $("reading-wrap").hidden = !reading;
+    if($("album-wrap")) $("album-wrap").hidden = true;
     if(!reading){ renderChrome(); renderPosts(); }
   }
   function showAdmin(sec){
@@ -3429,6 +3468,116 @@
         ((state.settings.adsense||"").trim() ? "código preenchido — a área de publicidade aparece na página." : "ainda vazio — a área de publicidade fica escondida até aprovar e preencher.")+'</div>';
   }
 
+
+  /* ---------- meu álbum (favoritos no navegador do usuário) ----------
+     "Gostei / ver depois" salvo só no aparelho (localStorage), sem
+     conta e sem servidor. Guarda título/seção/capa para listar mesmo
+     se a postagem sair do ar; abrir procura a postagem atual. */
+  var ALBUM_KEY = "nn_album_v1";
+  function albumLer(){
+    try{ var a = JSON.parse(localStorage.getItem(ALBUM_KEY) || "[]");
+      return Array.isArray(a) ? a.filter(function(x){ return x && x.id && x.title; }) : [];
+    }catch(e){ return []; }
+  }
+  function albumGravar(a){
+    try{ localStorage.setItem(ALBUM_KEY, JSON.stringify(a.slice(0,300))); }catch(e){}
+    atualizarAlbumCount();
+  }
+  function atualizarAlbumCount(){
+    var el = $("album-count"); if(el) el.textContent = albumLer().length;
+  }
+  function noAlbum(id){ return albumLer().some(function(x){ return x.id === id; }); }
+  function favButton(p){
+    var on = noAlbum(p.id);
+    return '<button type="button" class="btn small'+(on?' fav-on':'')+'" data-fav="'+esc(p.id)+'" '+
+      'aria-pressed="'+(on?'true':'false')+'" title="'+(on?'Tirar do meu álbum':'Guardar no meu álbum para ver depois')+'">'+
+      (on ? '❤️ No meu álbum' : '🤍 Gostei · ver depois')+'</button>';
+  }
+  function alternarAlbum(id){
+    var p=null; state.posts.forEach(function(x){ if(x.id===id) p=x; });
+    var a=albumLer(), i=-1;
+    a.forEach(function(x,j){ if(x.id===id) i=j; });
+    if(i>-1){ a.splice(i,1); albumGravar(a); toast("Tirado do seu álbum. 📖"); }
+    else if(p){
+      a.unshift({ id:p.id, slug:p.slug||"", title:p.title, category:p.category,
+                  cover:p.cover||"", date:p.date||"", savedAt:Date.now() });
+      albumGravar(a); toast("Guardado no seu álbum! 📖 Toque em “Meu álbum” para rever.");
+    }
+    if(!$("album-wrap").hidden) renderAlbum();
+    else if(ui.readingId) openPost(ui.readingId);
+    else renderPosts();
+  }
+  function removerDoAlbum(id){
+    albumGravar(albumLer().filter(function(x){ return x.id!==id; }));
+    renderAlbum(); toast("Tirado do seu álbum. 📖");
+  }
+  function abrirDoAlbum(id){
+    var p=null; state.posts.forEach(function(x){ if(x.id===id) p=x; });
+    if(p){ openPost(p.id); return; }
+    var item=null; albumLer().forEach(function(x){ if(x.id===id) item=x; });
+    if(item && item.slug) location.hash = "#post=" + encodeURIComponent(item.slug);
+    else toast("Esta postagem não está mais na página. Você pode tirá-la do álbum.");
+  }
+  function renderAlbum(){
+    var a=albumLer(), box=$("album-list"); if(!box) return;
+    atualizarAlbumCount();
+    if(!a.length){
+      box.innerHTML='<div class="empty"><h3>Seu álbum está vazio 📖</h3>'+
+        '<p>Quando gostar de uma postagem, toque em <strong>“🤍 Gostei · ver depois”</strong> e ela fica guardada aqui, neste navegador.</p></div>';
+      return;
+    }
+    box.innerHTML='<div class="album-grid">'+a.map(function(x){
+      var c=catById(x.category);
+      return '<article class="album-card">'+
+        (x.cover ? '<img src="'+esc(x.cover)+'" alt="" loading="lazy" onerror="this.outerHTML=\'<div class=album-sem-foto>📖</div>\'" />'
+                 : '<div class="album-sem-foto" aria-hidden="true">📖</div>')+
+        '<div class="album-info"><span class="chip '+c.id+'">'+esc(c.name)+'</span>'+
+        '<b>'+esc(x.title)+'</b>'+
+        '<span style="color:var(--muted);font-size:.85rem">Guardado em '+esc(fmtDate(new Date(x.savedAt||Date.now()).toISOString()))+'</span>'+
+        '<div class="row"><button type="button" class="btn primary small" data-album-open="'+esc(x.id)+'">Abrir</button>'+
+        '<button type="button" class="btn small danger" data-album-del="'+esc(x.id)+'">Remover</button></div>'+
+        '</div></article>';
+    }).join("")+'</div>';
+  }
+  function mostrarAlbum(){
+    document.body.classList.remove("modo-painel","modo-login","admin-drawer");
+    $("view-admin").hidden=true; $("view-login").hidden=true; $("view-blog").hidden=false;
+    $("blog-layout").hidden=true; $("reading-wrap").hidden=true;
+    if($("home-extra")) $("home-extra").hidden=true;
+    $("album-wrap").hidden=false;
+    renderAlbum(); window.scrollTo(0,0);
+  }
+
+  /* ---------- instalar aplicativo (PWA) ---------- */
+  var installPrompt=null;
+  window.addEventListener("beforeinstallprompt",function(e){
+    e.preventDefault(); installPrompt=e;
+  });
+  window.addEventListener("appinstalled",function(){
+    installPrompt=null; toast("Aplicativo instalado! 📲 Procure o ícone Nossas Novidades na tela inicial.");
+  });
+  function jaInstalado(){
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+           window.navigator.standalone === true;
+  }
+  function instalarApp(){
+    if(jaInstalado()){ toast("Você já está usando o aplicativo instalado. 📲"); return; }
+    if(installPrompt){
+      var p=installPrompt; installPrompt=null;
+      p.prompt();
+      if(p.userChoice) p.userChoice.then(function(r){
+        if(r && r.outcome!=="accepted") toast("Sem problema! Quando quiser, toque em Instalar aplicativo de novo.");
+      }).catch(function(){});
+      return;
+    }
+    var ov=$("install-overlay"); if(ov) ov.hidden=false;
+  }
+  if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+    window.addEventListener("load",function(){
+      navigator.serviceWorker.register("sw.js").catch(function(){});
+    });
+  }
+
   /* ---------- downloads ---------- */
   function saveBlob(blob, filename){
     var url=URL.createObjectURL(blob);
@@ -3436,33 +3585,6 @@
     a.href=url; a.download=filename;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(url); },4000);
-  }
-  function downloadIndex(){
-    var clone=document.documentElement.cloneNode(true);
-    var data=clone.querySelector("#blog-data");
-    if(data) data.textContent=JSON.stringify(state).replace(/</g,"\\u003c");
-    var title=clone.querySelector("title");
-    if(title) title.textContent=state.settings.name;
-    function hide(sel,yes){ var el=clone.querySelector(sel); if(el){ if(yes) el.setAttribute("hidden",""); else el.removeAttribute("hidden"); } }
-    hide("#view-blog",false); hide("#view-admin",true); hide("#view-login",true);
-    var avisoBanco=clone.querySelector("#sb-notice");
-    if(avisoBanco){ avisoBanco.setAttribute("hidden",""); avisoBanco.textContent=""; }
-    var corpoClone=clone.querySelector("body");
-    if(corpoClone){ corpoClone.classList.remove("sb-publico"); corpoClone.classList.remove("admin-drawer"); corpoClone.classList.remove("modo-painel"); corpoClone.classList.remove("modo-login"); }
-    var sairClone=clone.querySelector("#tb-logout");
-    if(sairClone) sairClone.setAttribute("hidden","");
-    hide("#blog-layout",false); hide("#reading-wrap",true);
-    hide("#confirm-overlay",true); hide("#toast",true); hide("#ia-box",true);
-    hide("#audio-bar",true); hide("#back-top",true); hide("#video-overlay",true);
-    ["#posts-list","#section-cards","#catnav","#label-list","#recent-list","#admin-posts","#stats","#acessos-stats","#acessos-lista","#afil-status","#prog-status","#cat-bars","#cat-admin","#reading","#more-posts"]
-      .forEach(function(sel){ var el=clone.querySelector(sel); if(el) el.innerHTML=""; });
-    clone.querySelectorAll("input,textarea").forEach(function(el){
-      if(el.type!=="checkbox") el.removeAttribute("value");
-      el.removeAttribute("checked");
-    });
-    var html="<!doctype html>\n"+clone.outerHTML+"\n";
-    saveBlob(new Blob([html],{type:"text/html;charset=utf-8"}),"index.html");
-    toast("index.html baixado com todas as suas postagens!");
   }
   function downloadPosts(){
     var payload={ blog:state.settings.name, exportedAt:new Date().toISOString(),
@@ -3537,13 +3659,16 @@
   document.addEventListener("click",function(ev){
     if(!ev.target.closest(".post-menu"))
       document.querySelectorAll(".post-menu[open]").forEach(function(d){ d.removeAttribute("open"); });
-    var t=ev.target.closest("[data-cat],[data-open],[data-edit],[data-del],[data-toggle],[data-new],[data-admin],[data-clear-search],[data-listen],[data-copy],[data-share],[data-video],[data-video-dl],[data-video-send]");
+    var t=ev.target.closest("[data-cat],[data-open],[data-edit],[data-del],[data-toggle],[data-new],[data-admin],[data-clear-search],[data-listen],[data-copy],[data-share],[data-video],[data-video-dl],[data-video-send],[data-fav],[data-album-open],[data-album-del]");
     if(!t) return;
     if(t.hasAttribute("data-video-send"))
       enviarVideoRede(t.getAttribute("data-video-send"),
                       t.getAttribute("data-video-post") || (vid.post && vid.post.id));
     else if(t.hasAttribute("data-video")) openVideo(t.getAttribute("data-video"));
     else if(t.hasAttribute("data-video-dl")) downloadVideo(t.getAttribute("data-video-dl"));
+    else if(t.hasAttribute("data-fav")) alternarAlbum(t.getAttribute("data-fav"));
+    else if(t.hasAttribute("data-album-open")) abrirDoAlbum(t.getAttribute("data-album-open"));
+    else if(t.hasAttribute("data-album-del")) removerDoAlbum(t.getAttribute("data-album-del"));
     else if(t.hasAttribute("data-share")) compartilharPost(t.getAttribute("data-share"));
     else if(t.hasAttribute("data-listen")) listenPost(t.getAttribute("data-listen"));
     else if(t.hasAttribute("data-copy")){
@@ -3595,11 +3720,20 @@
   if($("hero-posts")) $("hero-posts").addEventListener("click",function(){ goCat("todas"); });
   $("tb-admin").addEventListener("click",function(){ showAdmin("posts"); });
   $("tb-new").addEventListener("click",function(){ openEditor(null); });
-  $("tb-download").addEventListener("click",downloadIndex);
-  $("admin-download").addEventListener("click",downloadIndex);
   $("admin-view-blog").addEventListener("click",function(){ showBlog(false); });
   $("admin-publico").addEventListener("click",function(){ showBlog(false); });
   $("back-btn").addEventListener("click",function(){ showBlog(false); });
+  ["tb-install","hero-install","admin-install"].forEach(function(id){
+    var b=$(id); if(b) b.addEventListener("click",instalarApp);
+  });
+  ["tb-album","hero-album"].forEach(function(id){
+    var b=$(id); if(b) b.addEventListener("click",mostrarAlbum);
+  });
+  if($("album-back")) $("album-back").addEventListener("click",function(){ showBlog(false); });
+  if($("install-close")) $("install-close").addEventListener("click",function(){ $("install-overlay").hidden=true; });
+  if($("install-overlay")) $("install-overlay").addEventListener("click",function(ev){
+    if(ev.target===$("install-overlay")) $("install-overlay").hidden=true;
+  });
 
   function doSearch(){ ui.query=$("search-input").value.trim(); showBlog(false); }
   $("search-btn").addEventListener("click",doSearch);
@@ -3617,7 +3751,6 @@
   $("ov-new").addEventListener("click",function(){ openEditor(null); });
   $("ov-posts").addEventListener("click",function(){ showAdmin("posts"); });
   $("admin-importar-topo").addEventListener("click",function(){ showAdmin("importar"); });
-  $("ov-download").addEventListener("click",downloadIndex);
 
   document.querySelectorAll("#post-tabs button").forEach(function(b){
     b.addEventListener("click",function(){ ui.adminTab=b.getAttribute("data-tab"); renderAdminPosts(); });
@@ -3773,7 +3906,6 @@
     $("admin-gerenciar").setAttribute("aria-expanded", String(abrir));
   });
 
-  $("dl-index").addEventListener("click",downloadIndex);
   $("dl-posts").addEventListener("click",downloadPosts);
   $("dl-import-btn").addEventListener("click",function(){ $("dl-import").click(); });
   $("dl-import").addEventListener("change",function(){
@@ -4051,6 +4183,7 @@
 
   /* ---------- init ---------- */
   fillCatSelects();
+  atualizarAlbumCount();
   renderChrome();
   renderPosts();
   atualizarUiBanco();
