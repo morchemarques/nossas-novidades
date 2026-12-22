@@ -1178,7 +1178,7 @@
   <div class="admin-scrim" id="admin-scrim"></div>
   <div class="admin-shell">
     <aside class="admin-side" aria-label="Menu do administrador">
-      <div class="admin-brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#263238"/><circle cx="22" cy="22" r="11" fill="#f57c00"/><circle cx="42" cy="22" r="11" fill="#7e22ce"/><circle cx="22" cy="42" r="11" fill="#0369a1"/><circle cx="42" cy="42" r="11" fill="#15803d"/><circle cx="32" cy="32" r="7" fill="#ffffff"/></svg><div><b id="admin-blog-name">Nossas Novidades</b><span>Painel do administrador</span> <span style="background:#2563eb;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;vertical-align:middle">v1</span></div></div>
+      <div class="admin-brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#263238"/><circle cx="22" cy="22" r="11" fill="#f57c00"/><circle cx="42" cy="22" r="11" fill="#7e22ce"/><circle cx="22" cy="42" r="11" fill="#0369a1"/><circle cx="42" cy="42" r="11" fill="#15803d"/><circle cx="32" cy="32" r="7" fill="#ffffff"/></svg><div><b id="admin-blog-name">Nossas Novidades</b><span>Painel do administrador</span> <span style="background:#2563eb;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;vertical-align:middle">v2</span></div></div>
       <button type="button" class="admin-public" id="admin-publico">🌐 Público</button>
       <button type="button" class="admin-new" id="admin-new-top">+ NOVA POSTAGEM</button>
       <nav class="admin-menu" aria-label="Menu do painel">
@@ -3650,17 +3650,23 @@
     $("admin-posts").innerHTML = list.map(function(p){
       var c=catById(p.category), pub=p.status==="publicado";
       var thumb = p.cover || TEMA_IMG[c.id] || "";
+      var capaProduto = (p.extra && p.extra.produtoAfiliado) || String(thumb).indexOf("tema-vendas.jpg")>=0
+        ? "capas/"+slugify(p.title)+".jpg" : "";
       var tags = (p.tags||[]).slice(0,4).map(function(t){
         return '<span class="tag-pill">'+esc(t)+'</span>'; }).join("");
       return '<article class="blogger-card">'+
         '<label class="check"><input type="checkbox" data-sel="'+esc(p.id)+'" '+(ui.selected[p.id]?"checked":"")+
           ' aria-label="Selecionar '+esc(p.title)+'" /></label>'+
-        (thumb ? '<img class="blogger-thumb" src="'+esc(thumb)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'" />'
+        ((capaProduto||thumb) ? '<img class="blogger-thumb" src="'+esc(capaProduto||thumb)+'" alt="" loading="lazy" '+
+          (capaProduto && thumb && capaProduto!==thumb
+            ? 'onerror="if(this.dataset.fb){this.style.visibility=\'hidden\'}else{this.dataset.fb=1;this.src=\''+esc(thumb)+'\'}" '
+            : 'onerror="this.style.visibility=\'hidden\'" ')+'/>'
                : '<span class="blogger-thumb"></span>')+
         '<div class="blogger-info"><div class="ttl">'+esc(p.title)+'</div>'+
         '<div class="blogger-meta"><span class="status-plain '+(pub?"pub":"draft")+'">'+
           (pub?"Publicada":"Rascunho")+'</span><span>· '+fmtShort(p.date)+'</span>'+
-          '<span class="chip '+c.id+'">'+esc(c.name)+'</span>'+tags+'</div></div>'+
+          '<span class="chip '+c.id+'">'+esc(c.name)+'</span>'+tags+'</div>'+
+        '<div style="margin-top:6px"><button type="button" class="btn small" data-open="'+esc(p.id)+'">👁 Ver postagem</button></div></div>'+
         '<div class="blogger-side"><span class="autor">'+esc(state.settings.author||"")+'</span>'+
         '<details class="post-menu"><summary aria-label="Opções da postagem">⋮</summary>'+
         '<div class="menu-box">'+
