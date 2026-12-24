@@ -884,6 +884,26 @@
     .nn-reveal{opacity:1;transform:none}
     #nn-fx{display:none}
   }
+
+  /* ===== v6 mobile (2026-12-24, aprovado Alexandre) ===== */
+  body.sb-publico .post-foot [data-edit]{display:none}
+  .load-more{display:block;margin:22px auto 6px;min-height:48px;padding:12px 26px}
+  @media (max-width:640px){
+    .posts-grid{grid-template-columns:minmax(0,1fr);gap:16px}
+    .post .cover,.post .cover-art{height:auto;aspect-ratio:16/9;width:100%;object-fit:cover}
+    .post-body{padding:14px}
+    .post h3{font-size:1.18rem;line-height:1.3}
+    .post .excerpt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    .post-foot{display:flex;flex-wrap:wrap;gap:8px}
+    .post-foot .btn{min-height:44px}
+    .post-foot a.btn{display:none}
+    #hero-install,#hero-album{display:none}
+    .hero-actions .btn-hero{min-height:48px}
+    .hero-intro .logo-name{overflow-wrap:normal;word-break:normal}
+    #section-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+    .catnav .wrap{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+    .catnav button{flex:none;min-height:44px}
+  }
 </style>
 </head>
 <body>
@@ -1179,7 +1199,7 @@
   <div class="admin-scrim" id="admin-scrim"></div>
   <div class="admin-shell">
     <aside class="admin-side" aria-label="Menu do administrador">
-      <div class="admin-brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#263238"/><circle cx="22" cy="22" r="11" fill="#f57c00"/><circle cx="42" cy="22" r="11" fill="#7e22ce"/><circle cx="22" cy="42" r="11" fill="#0369a1"/><circle cx="42" cy="42" r="11" fill="#15803d"/><circle cx="32" cy="32" r="7" fill="#ffffff"/></svg><div><b id="admin-blog-name">Nossas Novidades</b><span>Painel do administrador</span> <span style="background:#2563eb;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;vertical-align:middle">v5</span></div></div>
+      <div class="admin-brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#263238"/><circle cx="22" cy="22" r="11" fill="#f57c00"/><circle cx="42" cy="22" r="11" fill="#7e22ce"/><circle cx="22" cy="42" r="11" fill="#0369a1"/><circle cx="42" cy="42" r="11" fill="#15803d"/><circle cx="32" cy="32" r="7" fill="#ffffff"/></svg><div><b id="admin-blog-name">Nossas Novidades</b><span>Painel do administrador</span> <span style="background:#2563eb;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;vertical-align:middle">v6</span></div></div>
       <button type="button" class="admin-public" id="admin-publico">🌐 Público</button>
       <button type="button" class="admin-new" id="admin-new-top">+ NOVA POSTAGEM</button>
       <nav class="admin-menu" aria-label="Menu do painel">
@@ -1605,7 +1625,7 @@
   if(!state.settings.name) state.settings.name="Nossas Novidades";
 
   var ui = { cat:"todas", query:"", adminTab:"todas", adminQuery:"", adminCat:"todas",
-             adminSort:"recentes", editingId:null, coverData:"", selected:{}, readingId:null };
+             adminSort:"recentes", mostrar:12, editingId:null, coverData:"", selected:{}, readingId:null };
 
   /* =====================================================================
      JUNÇÃO 2026-12-13 — banco de dados (Supabase) da página antiga
@@ -3482,6 +3502,7 @@
         : emptyHTML(ui.cat);
       return;
     }
+    var total=list.length; list=list.slice(0,ui.mostrar||12);
     var html="", lastDay="";
     list.forEach(function(p){
       var day = fmtDate(p.date);
@@ -3502,7 +3523,8 @@
         '<button type="button" class="btn small" data-edit="'+esc(p.id)+'">Editar</button></div></div>'+
         '</article>';
     });
-    $("posts-list").innerHTML = '<div class="posts-grid">'+html+'</div>';
+    $("posts-list").innerHTML = '<div class="posts-grid">'+html+'</div>'+
+      (total>list.length ? '<button type="button" class="btn primary load-more" data-mais="1">Carregar mais postagens ('+list.length+' de '+total+')</button>' : '');
   }
 
   function bodyHTML(text){
@@ -4006,7 +4028,7 @@
   });
 
   /* ---------- events ---------- */
-  function goCat(cat){ ui.cat=cat; ui.query=""; $("search-input").value="";
+  function goCat(cat){ ui.cat=cat; ui.query=""; ui.mostrar=12; $("search-input").value="";
     if(cat==="todas") registrarAcesso("inicio", "Página inicial", "inicio");
     else registrarAcesso("secao:"+cat, catById(cat).name, "secao");
     showBlog(false);
@@ -4015,9 +4037,10 @@
   document.addEventListener("click",function(ev){
     if(!ev.target.closest(".post-menu"))
       document.querySelectorAll(".post-menu[open]").forEach(function(d){ d.removeAttribute("open"); });
-    var t=ev.target.closest("[data-cat],[data-open],[data-edit],[data-del],[data-toggle],[data-new],[data-admin],[data-clear-search],[data-listen],[data-copy],[data-share],[data-video],[data-video-dl],[data-video-send],[data-fav],[data-album-open],[data-album-del]");
+    var t=ev.target.closest("[data-cat],[data-open],[data-edit],[data-del],[data-toggle],[data-new],[data-admin],[data-clear-search],[data-listen],[data-copy],[data-share],[data-video],[data-video-dl],[data-video-send],[data-fav],[data-album-open],[data-album-del],[data-mais]");
     if(!t) return;
-    if(t.hasAttribute("data-video-send"))
+    if(t.hasAttribute("data-mais")){ ui.mostrar=(ui.mostrar||12)+12; renderPosts(); }
+    else if(t.hasAttribute("data-video-send"))
       enviarVideoRede(t.getAttribute("data-video-send"),
                       t.getAttribute("data-video-post") || (vid.post && vid.post.id));
     else if(t.hasAttribute("data-video")) openVideo(t.getAttribute("data-video"));
