@@ -1104,42 +1104,49 @@
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10"/><path d="M11 20V4"/><path d="M17 20v-8"/><path d="M3 20h18"/></svg><div>Vendas e ganhos<span>resultados e aprendizados</span></div></div>
       </div>
     </section>
-
-<!-- ===== Apoie nossos projetos (doação, aprovado Alexandre 2026-12-26) ===== -->
-<section class="home-sec" id="apoie-projetos" aria-labelledby="apoieTitulo" style="margin-top:18px">
-<style>
-#apoie-projetos .apoie-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-@media (max-width:640px){#apoie-projetos .apoie-grid{grid-template-columns:1fr}}
-body.modo-painel #apoie-projetos,body.modo-login #apoie-projetos{display:none!important}
-</style>
-<div class="section-head"><h2 id="apoieTitulo">💚 Apoie nossos projetos</h2></div>
-<p style="margin:8px 0 0;line-height:1.5">Se você gosta do nosso trabalho, pode ajudar com uma contribuição voluntária. Escolha cinco ou dez reais nos botões, ou use o Pix de valor livre e digite quanto quiser. Obrigado pelo apoio!</p>
-<div class="apoie-grid">
-<a href="https://checkout.infinitepay.io/alexandre-morche?lenc=G7AAIGTq5j3ZgzTWeURz_X_bCySBOYQ7T7ynBxqgR622oC0IAsoksDDx7HDQjZUns1jGxXy9uVtWhk8lTvPHRJqhIUpiWeqSgOOl9xpOjao6EouKUGK4VoebbT0uxUCHNl_wLxSfj5Ex8iwYozRFaWgdZeoUzOhfnqEh-J1paYmn9XbqBYieBMoz.v1.29e5a84dac51542a" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;min-height:52px;padding:12px 14px;border-radius:14px;background:#15803d;color:#fff;font-weight:800;text-decoration:none;text-align:center;font-size:16px;line-height:1.25;background:#6d28d9">Doar R$ 5,00<br><small style="font-weight:600">pelo InfinitePay (Pix ou cartão)</small></a>
-<a href="https://checkout.infinitepay.io/alexandre-morche?lenc=G7EAIGTqZoPkQZpgEc31_20vkATmEu08sJ4eaIAeVW1BWxAElElg4YV_P-jGiskslnF5vlFfo8jLqxwl2WNAVVch40hmrASCqJ3YcKhU9iM2mRDGumO2vNVUw1WcbNn2S_8zxufjJARdE0QwSWCSWkdpTQaE9B-urkLwnmmrsat2etpJiKIkzFI.v1.0fc5a71d4092cfd6" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;min-height:52px;padding:12px 14px;border-radius:14px;background:#15803d;color:#fff;font-weight:800;text-decoration:none;text-align:center;font-size:16px;line-height:1.25;background:#6d28d9">Doar R$ 10,00<br><small style="font-weight:600">pelo InfinitePay (Pix ou cartão)</small></a>
-</div>
-<div style="margin-top:16px;padding:14px;border:2px dashed #15803d;border-radius:14px">
-<strong style="font-size:17px">Pix de valor livre</strong>
-<p style="margin:8px 0;line-height:1.5">Prefere outro valor? Copie a chave Pix aleatória abaixo, cole no aplicativo do seu banco e digite o valor que quiser doar. Você confirma no seu banco.</p>
-<code id="apoiePixChave" style="display:block;padding:12px;border-radius:10px;background:rgba(127,127,127,.14);font-size:15px;line-height:1.4;word-break:break-all;user-select:all">704826f9-8bbb-476b-a6ba-bae0e437cd06</code>
-<button type="button" id="apoiePixCopiar" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:12px;padding:12px 14px;border:0;border-radius:14px;background:#0f766e;color:#fff;font-weight:800;font-size:16px;cursor:pointer">Copiar chave Pix</button>
-<p id="apoiePixStatus" role="status" aria-live="polite" style="margin:8px 0 0;font-size:13px;min-height:18px"></p>
-</div>
-<script>
-(function(){
-var b=document.getElementById('apoiePixCopiar'),s=document.getElementById('apoiePixStatus'),chave='704826f9-8bbb-476b-a6ba-bae0e437cd06';
-if(!b)return;
-b.addEventListener('click',async function(){
- try{await navigator.clipboard.writeText(chave);s.textContent='Chave Pix copiada. Agora cole no aplicativo do seu banco e digite o valor.';}
- catch(e){var t=document.createElement('textarea');t.value=chave;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');s.textContent='Chave Pix copiada. Agora cole no aplicativo do seu banco e digite o valor.';}catch(_ ){s.textContent='Não consegui copiar automaticamente. Toque e segure na chave acima para copiar.';}t.remove();}
-});
-})();
-</script>
-<p style="margin:12px 0 0;font-size:13px;opacity:.75">Contribuição voluntária, sem assinatura e sem cobrança automática.</p>
-</section>
-
   </div>
-  <div class="layout" id="blog-layout">
+  <section class="home-sec" id="ferramentas-alexandre" aria-label="Ferramentas do Alexandre">
+<style>#ferramentas-alexandre .fa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}#ferramentas-alexandre .fa-card{background:#fff;border:1px solid #ddd;border-radius:14px;padding:12px;text-decoration:none;color:#1c2420;display:block}#ferramentas-alexandre .fa-card img{width:48px;height:48px;border-radius:12px}#ferramentas-alexandre .fa-card b{display:block;margin:6px 0 2px}#ferramentas-alexandre .fa-card span{font-size:13px;color:#5b665f}@media(max-width:560px){#ferramentas-alexandre .fa-grid{grid-template-columns:1fr 1fr}}</style>
+<h2>🛠️ Ferramentas do Alexandre — 18 projetos grátis</h2>
+<p>Programas leves que rodam no aparelho, sem conta. Abra um e toque em <b>📲 Instalar</b> (no Chrome: ⋮ → Instalar app) para virar ícone na tela do celular.</p>
+<h3>Texto e documentos</h3><div class='fa-grid'>
+<a class="fa-card" href="https://ferramentas-alexandre.mmorchee1.workers.dev/texto"><img src="https://ferramentas-alexandre.mmorchee1.workers.dev/icon-192.png?app=texto" alt="" loading="lazy"><b>📝 Texto Direto</b><span>Ler e criar textos e documentos</span></a>
+<a class="fa-card" href="https://ferramentas-alexandre.mmorchee1.workers.dev/notas"><img src="https://ferramentas-alexandre.mmorchee1.workers.dev/icon-192.png?app=notas" alt="" loading="lazy"><b>🗒️ Notas Diretas</b><span>Notas com busca no aparelho</span></a>
+<a class="fa-card" href="https://ferramentas-alexandre.mmorchee1.workers.dev/pdf"><img src="https://ferramentas-alexandre.mmorchee1.workers.dev/icon-192.png?app=pdf" alt="" loading="lazy"><b>📄 PDF Direto</b><span>Ver e criar PDF</span></a>
+</div>
+<h3>Edição de imagem e foto</h3><div class='fa-grid'>
+<a class="fa-card" href="https://ferramentas-alexandre.mmorchee1.workers.dev/imagem"><img src="https://ferramentas-alexandre.mmorchee1.workers.dev/icon-192.png?app=imagem" alt="" loading="lazy"><b>🎨 Pinta Direta</b><span>Desenhar e pintar imagem</span></a>
+<a class="fa-card" href="https://ferramentas-alexandre.mmorchee1.workers.dev/foto"><img src="https://ferramentas-alexandre.mmorchee1.workers.dev/icon-192.png?app=foto" alt="" loading="lazy"><b>📷 Foto Direta</b><span>Ajustes e filtros de foto</span></a>
+<a class="fa-card" href="https://ferramentas-alexandre.mmorchee1.workers.dev/captura"><img src="https://ferramentas-alexandre.mmorchee1.workers.dev/icon-192.png?app=captura" alt="" loading="lazy"><b>📸 Captura Direta</b><span>Capturar e marcar tela</span></a>
+<a class="fa-card" href="https://ferramentas-alexandre.mmorchee1.workers.dev/amplia"><img src="https://ferramentas-alexandre.mmorchee1.workers.dev/icon-192.png?app=amplia" alt="" loading="lazy"><b>🔍 Amplia Direta</b><span>Aumentar imagem 2x/4x</span></a>
+</div>
+<h3>Áudio e vídeo</h3><div class='fa-grid'>
+<a class="fa-card" href="https://ferramentas-alexandre.mmorchee1.workers.dev/audio"><img src="https://ferramentas-alexandre.mmorchee1.workers.dev/icon-192.png?app=audio" alt="" loading="lazy"><b>🎙️ Áudio Direto</b><span>Gravar e ouvir áudio</span></a>
+<a class="fa-card" href="https://ferramentas-alexandre.mmorchee1.workers.dev/video"><img src="https://ferramentas-alexandre.mmorchee1.workers.dev/icon-192.png?app=video" alt="" loading="lazy"><b>🎬 Vídeo Direto</b><span>Cortar trecho de vídeo</span></a>
+<a class="fa-card" href="https://ferramentas-alexandre.mmorchee1.workers.dev/cinema"><img src="https://ferramentas-alexandre.mmorchee1.workers.dev/icon-192.png?app=cinema" alt="" loading="lazy"><b>🍿 Cinema Direto</b><span>Vídeos e músicas do aparelho</span></a>
+</div>
+<h3>Desenho e projetos</h3><div class='fa-grid'>
+<a class="fa-card" href="https://ferramentas-alexandre.mmorchee1.workers.dev/diagrama"><img src="https://ferramentas-alexandre.mmorchee1.workers.dev/icon-192.png?app=diagrama" alt="" loading="lazy"><b>🔷 Diagrama Direto</b><span>Caixas e setas</span></a>
+<a class="fa-card" href="https://ferramentas-alexandre.mmorchee1.workers.dev/cad"><img src="https://ferramentas-alexandre.mmorchee1.workers.dev/icon-192.png?app=cad" alt="" loading="lazy"><b>📐 Projeto Direto</b><span>Desenho técnico 2D</span></a>
+</div>
+<h3>Compactação e arquivos</h3><div class='fa-grid'>
+<a class="fa-card" href="https://ferramentas-alexandre.mmorchee1.workers.dev/arquivos"><img src="https://ferramentas-alexandre.mmorchee1.workers.dev/icon-192.png?app=arquivos" alt="" loading="lazy"><b>🗜️ Arquivos Diretos</b><span>Criar e abrir ZIP</span></a>
+</div>
+<h3>Segurança e senhas</h3><div class='fa-grid'>
+<a class="fa-card" href="https://ferramentas-alexandre.mmorchee1.workers.dev/cofre"><img src="https://ferramentas-alexandre.mmorchee1.workers.dev/icon-192.png?app=cofre" alt="" loading="lazy"><b>🔐 Cofre Direto</b><span>Senhas com criptografia local</span></a>
+</div>
+<h3>Envio e sincronização</h3><div class='fa-grid'>
+<a class="fa-card" href="https://ferramentas-alexandre.mmorchee1.workers.dev/envio"><img src="https://ferramentas-alexandre.mmorchee1.workers.dev/icon-192.png?app=envio" alt="" loading="lazy"><b>📤 Envio Direto</b><span>Enviar arquivo por código</span></a>
+<a class="fa-card" href="https://ferramentas-alexandre.mmorchee1.workers.dev/sincro"><img src="https://ferramentas-alexandre.mmorchee1.workers.dev/icon-192.png?app=sincro" alt="" loading="lazy"><b>🔄 Sincro Direta</b><span>Backup das ferramentas</span></a>
+</div>
+<h3>Acesso e suporte</h3><div class='fa-grid'>
+<a class="fa-card" href="https://ferramentas-alexandre.mmorchee1.workers.dev/acesso"><img src="https://ferramentas-alexandre.mmorchee1.workers.dev/icon-192.png?app=acesso" alt="" loading="lazy"><b>🖥️ Acesso Direto</b><span>Mostrar tela com seu pode</span></a>
+</div>
+<h3>Inteligência artificial</h3><div class='fa-grid'>
+<a class="fa-card" href="https://ferramentas-alexandre.mmorchee1.workers.dev/ia"><img src="https://ferramentas-alexandre.mmorchee1.workers.dev/icon-192.png?app=ia" alt="" loading="lazy"><b>🤖 IA Direta</b><span>Assistente leve + Clone IA</span></a>
+</div>
+</section>
+<div class="layout" id="blog-layout">
     <section aria-label="Postagens" id="posts-anchor">
       <div class="section-head">
         <h2 id="list-title">Postagens recentes</h2>
@@ -1233,7 +1240,7 @@ b.addEventListener('click',async function(){
   <div class="admin-scrim" id="admin-scrim"></div>
   <div class="admin-shell">
     <aside class="admin-side" aria-label="Menu do administrador">
-      <div class="admin-brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#263238"/><circle cx="22" cy="22" r="11" fill="#f57c00"/><circle cx="42" cy="22" r="11" fill="#7e22ce"/><circle cx="22" cy="42" r="11" fill="#0369a1"/><circle cx="42" cy="42" r="11" fill="#15803d"/><circle cx="32" cy="32" r="7" fill="#ffffff"/></svg><div><b id="admin-blog-name">Nossas Novidades</b><span>Painel do administrador</span> <span style="background:#2563eb;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;vertical-align:middle">v6.1</span></div></div>
+      <div class="admin-brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#263238"/><circle cx="22" cy="22" r="11" fill="#f57c00"/><circle cx="42" cy="22" r="11" fill="#7e22ce"/><circle cx="22" cy="42" r="11" fill="#0369a1"/><circle cx="42" cy="42" r="11" fill="#15803d"/><circle cx="32" cy="32" r="7" fill="#ffffff"/></svg><div><b id="admin-blog-name">Nossas Novidades</b><span>Painel do administrador</span> <span style="background:#2563eb;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;vertical-align:middle">v6</span></div></div>
       <button type="button" class="admin-public" id="admin-publico">🌐 Público</button>
       <button type="button" class="admin-new" id="admin-new-top">+ NOVA POSTAGEM</button>
       <nav class="admin-menu" aria-label="Menu do painel">
